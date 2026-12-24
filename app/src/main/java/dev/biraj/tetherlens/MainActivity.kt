@@ -131,7 +131,6 @@ class MainActivity : ComponentActivity() {
                                         contentPadding = innerPadding,
                                         onSelectTrack = viewModel::selectTrack,
                                         onSelectBrand = viewModel::selectBrand,
-                                        onToggleStep = viewModel::toggleStepChecked,
                                         onShowMessage = showToast
                                     )
                                 }

@@ -49,6 +49,8 @@ import dev.biraj.tetherlens.core.SettingsNavigator
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
 import dev.biraj.tetherlens.ui.components.SpecularStatusPill
 import dev.biraj.tetherlens.ui.components.TetherLensEmblem
+import dev.biraj.tetherlens.ui.components.VaultListRow
+import dev.biraj.tetherlens.ui.components.VaultSectionHeader
 import dev.biraj.tetherlens.ui.theme.JetBrainsMono
 import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
 
@@ -146,38 +148,69 @@ fun InfoScreen(
 
         // Developer & Project Redirects
         item {
-            SpecularGlassCard(elevated = true) {
-                Text(
-                    text = "Developer & Project Links",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(2.dp))
+            VaultSectionHeader("Developer & Project Links")
+        }
 
-                InfoActionRow(
+        item {
+            SpecularGlassCard(elevated = true, contentPadding = 12.dp) {
+                VaultListRow(
                     icon = Icons.Rounded.Person,
                     title = "Biraj Sarkar (@Biraj2004)",
                     subtitle = "Open GitHub developer profile",
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
                     onClick = { openLink("https://github.com/Biraj2004") }
                 )
-                HorizontalDivider(color = palette.hairline)
-                InfoActionRow(
+                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                VaultListRow(
                     icon = Icons.Rounded.Code,
                     title = "TetherLens Repository",
                     subtitle = "github.com/Biraj2004/TetherLens",
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
                     onClick = { openLink("https://github.com/Biraj2004/TetherLens") }
                 )
-                HorizontalDivider(color = palette.hairline)
-                InfoActionRow(
+                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                VaultListRow(
                     icon = Icons.Rounded.Language,
                     title = "Website & Guides",
                     subtitle = "biraj2004.github.io/TetherLens",
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
                     onClick = { openLink("https://biraj2004.github.io/TetherLens/") }
                 )
-                HorizontalDivider(color = palette.hairline)
-                InfoActionRow(
+                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                VaultListRow(
                     icon = Icons.Rounded.Description,
-                    title = "GitHub Releases & Windows Script",
-                    subtitle = "Download signed APK & Win_Fix_And_Enable_USB_Tethering.bat",
+                    title = "GitHub Releases & Companion",
+                    subtitle = "Signed APK & Win_Fix_And_Enable_USB_Tethering.bat",
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
                     onClick = { openLink("https://github.com/Biraj2004/TetherLens/releases") }
                 )
             }
@@ -185,28 +218,27 @@ fun InfoScreen(
 
         // Privacy, Terms & Legal
         item {
-            SpecularGlassCard {
-                Text(
-                    text = "Privacy, Terms & Legal",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(2.dp))
+            VaultSectionHeader("Privacy, Terms & Legal")
+        }
 
-                InfoActionRow(
+        item {
+            SpecularGlassCard(contentPadding = 12.dp) {
+                VaultListRow(
                     icon = Icons.Rounded.VerifiedUser,
                     title = "Privacy Policy",
                     subtitle = "Zero telemetry, zero ads, offline by manifest",
                     onClick = { activeLegalDoc = LegalDocument.PRIVACY }
                 )
-                HorizontalDivider(color = palette.hairline)
-                InfoActionRow(
+                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                VaultListRow(
                     icon = Icons.Rounded.Gavel,
                     title = "Terms of Use",
                     subtitle = "Usage guidelines and warranty disclaimer",
                     onClick = { activeLegalDoc = LegalDocument.TERMS }
                 )
-                HorizontalDivider(color = palette.hairline)
-                InfoActionRow(
+                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                VaultListRow(
                     icon = Icons.Rounded.Lock,
                     title = "Apache License 2.0 & Trademarks",
                     subtitle = "Open-source notice and non-affiliation",
@@ -217,12 +249,12 @@ fun InfoScreen(
 
         // Upstream & Design Engineering Credits
         item {
-            SpecularGlassCard {
-                Text(
-                    text = "Upstream & Open-Source Credits",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(2.dp))
+            VaultSectionHeader("Upstream & Open-Source Credits")
+        }
+
+        item {
+            SpecularGlassCard(contentPadding = 14.dp) {
                 Text(
                     text = "Built on open standards and inspired by clean, telemetry-disciplined engineering:",
                     style = MaterialTheme.typography.bodyMedium,

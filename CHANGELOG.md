@@ -2,6 +2,12 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [1.0.3] - 2026-12-24
+### Changed
+- **Bitwarden-Inspired Calm UI Redesign (Android):** Upgraded `DiagnoseScreen`, `GuidesScreen`, `BridgeScreen`, and `InfoScreen` with shared Double-Bezel vault trays, outside uppercase section headers, grouped full-width icon rows with clear plain-English copy + underlying technical flags, centered screen headers, tactile button press physics, and compact single-line pill safety (`maxLines = 1`).
+- **Cleaner Guides Experience:** Removed unnecessary step checkboxes and horizontal brand scrolling in `GuidesScreen`; steps now render as scannable numbered editorial trays with wrapped OEM filter pills and zero horizontal overflow.
+- **Website Header Opacity & Compact Pill Sizing:** Increased `.floating-chrome` backdrop opacity so scrolled text never shows distractingly underneath the top bar, and tightened mobile hero status pill copy so it remains a crisp single pill on compact screens.
+
 ## [1.0.2] - 2026-12-24
 ### Added
 - **Interactive ADB Companion Mode (`--adb`):** Upgraded [`Win_Fix_And_Enable_USB_Tethering.bat`](./companion-windows/Win_Fix_And_Enable_USB_Tethering.bat) and added [`companion-windows/README.md`](./companion-windows/README.md) with device inspection, interactive `[A/B/C/D/Q]` consent prompts, read-only connectivity inspection, and zero-brick volatile-only guarantees alongside zero-ADB rule-based Windows recovery.

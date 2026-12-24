@@ -2,12 +2,11 @@ package dev.biraj.tetherlens.ui.screens
 
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoFixHigh
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Cable
+import androidx.compose.material.icons.rounded.Lan
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SettingsEthernet
 import androidx.compose.material.icons.rounded.SimCard
@@ -31,33 +32,36 @@ import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.biraj.tetherlens.TetherLensUiState
 import dev.biraj.tetherlens.core.SettingsNavigator
 import dev.biraj.tetherlens.model.FaultOwner
+import dev.biraj.tetherlens.ui.components.CenteredScreenHeader
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
 import dev.biraj.tetherlens.ui.components.SpecularStatusPill
-import dev.biraj.tetherlens.ui.components.TetherLensEmblem
+import dev.biraj.tetherlens.ui.components.VaultListRow
+import dev.biraj.tetherlens.ui.components.VaultSectionHeader
+import dev.biraj.tetherlens.ui.components.tactilePressScale
 import dev.biraj.tetherlens.ui.theme.JetBrainsMono
 import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DiagnoseScreen(
     uiState: TetherLensUiState,
@@ -88,51 +92,30 @@ fun DiagnoseScreen(
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
-            top = contentPadding.calculateTopPadding() + 10.dp,
-            bottom = contentPadding.calculateBottomPadding() + 20.dp
+            top = contentPadding.calculateTopPadding() + 12.dp,
+            bottom = contentPadding.calculateBottomPadding() + 24.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Centered Top Header with Emblem & Refresh Action
+        // Balanced Centered Top Header
         item {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.align(Alignment.Center),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TetherLensEmblem(size = 32.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = "TetherLens",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            textAlign = TextAlign.Center
+            CenteredScreenHeader(
+                title = "TetherLens",
+                subtitle = "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}",
+                showEmblem = true,
+                trailingAction = {
+                    IconButton(onClick = onRefresh) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = "Refresh USB diagnostics",
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
                 }
-
-                IconButton(
-                    onClick = onRefresh,
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = "Refresh USB diagnostics",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+            )
         }
 
-        // Primary Verdict Hardware Card
+        // Primary Verdict Card
         item {
             SpecularGlassCard(elevated = true) {
                 Row(
@@ -143,16 +126,28 @@ fun DiagnoseScreen(
                     SpecularStatusPill(
                         text = verdict.faultOwner.label,
                         accentColor = accent,
-                        backgroundColor = accentBg
+                        backgroundColor = accentBg,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
-                    Text(
-                        text = diag.usb.activeGadgetLabel,
-                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMono),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Spacer(Modifier.width(8.dp))
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (palette.isDark) Color(0xFF1F2B42) else Color(0xFFF1F5FB),
+                        border = BorderStroke(1.dp, palette.hairline)
+                    ) {
+                        Text(
+                            text = diag.usb.activeGadgetLabel,
+                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMono),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
 
                 Text(
                     text = verdict.headline,
@@ -170,33 +165,43 @@ fun DiagnoseScreen(
 
                 Spacer(Modifier.height(12.dp))
 
-                FilterChip(
-                    selected = diag.userMarkedTetherAttempt,
-                    onClick = onToggleTetherAttempted,
-                    leadingIcon = if (diag.userMarkedTetherAttempt) {
-                        {
-                            Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                // Bitwarden-style calm toggle row
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (palette.isDark) Color(0xFF111A2B) else Color(0xFFF5F8FD),
+                    border = BorderStroke(1.dp, palette.hairline)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Did you already tap USB tethering?",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Helps separate silent carrier stalls from charging",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                    } else {
-                        null
-                    },
-                    label = {
-                        Text(
-                            text = "I tapped USB tethering, nothing happened",
-                            style = MaterialTheme.typography.labelMedium
+                        Spacer(Modifier.width(8.dp))
+                        Switch(
+                            checked = diag.userMarkedTetherAttempt,
+                            onCheckedChange = { onToggleTetherAttempted() }
                         )
                     }
-                )
+                }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
 
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Button(
                         onClick = {
@@ -207,249 +212,284 @@ fun DiagnoseScreen(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary
                         ),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .tactilePressScale()
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Usb,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(17.dp)
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text("USB Preferences")
+                        Text(
+                            text = "USB Settings",
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
 
                     OutlinedButton(
                         onClick = onOpenGuides,
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, palette.bezelRim),
+                        modifier = Modifier
+                            .weight(1f)
+                            .tactilePressScale()
                     ) {
-                        Text("Step-by-Step Fix")
+                        Text(
+                            text = "Fix Guides",
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
+                }
 
-                    if (verdict.canOfferShizukuFix) {
-                        OutlinedButton(
-                            onClick = onOpenBridge,
-                            shape = RoundedCornerShape(14.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoFixHigh,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                if (uiState.shizuku.hasPermission) "Force RNDIS (Shizuku)" else "Optional Shizuku"
-                            )
-                        }
+                if (verdict.canOfferShizukuFix) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = onOpenBridge,
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, palette.statusInfo.copy(alpha = 0.35f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .tactilePressScale()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoFixHigh,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (uiState.shizuku.hasPermission) {
+                                "Trigger RNDIS via Shizuku"
+                            } else {
+                                "Open Optional Recovery Bridge"
+                            },
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
         }
 
-        // Calibrated 2x2 Signal & Telemetry Ledger
+        // Bitwarden Grouped Vault Section: Live Signals (Human meaning + Technical readout)
         item {
-            SpecularGlassCard {
-                Text(
-                    text = "Live Signal Ledger",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(2.dp))
+            VaultSectionHeader("Live Connection Signals")
+        }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    SignalCell(
-                        modifier = Modifier.weight(1f),
-                        label = "USB Physical",
-                        value = when {
-                            !diag.usb.connected -> "Disconnected"
-                            diag.usb.configured -> "Configured"
-                            else -> "Power Only"
-                        },
-                        valueColor = if (diag.usb.configured) palette.statusActive else palette.statusWarn
-                    )
-                    SignalCell(
-                        modifier = Modifier.weight(1f),
-                        label = "Gadget Mode",
-                        value = "rndis=${diag.usb.rndis} ncm=${diag.usb.ncm}",
-                        monospace = true
-                    )
+        item {
+            SpecularGlassCard(contentPadding = 12.dp) {
+                val physicalSummary = when {
+                    !diag.usb.connected -> "No USB cable detected"
+                    diag.usb.configured -> "Connected and recognized by laptop"
+                    else -> "Power only (no USB data handshake)"
                 }
+                val physicalColor = when {
+                    diag.usb.configured -> palette.statusActive
+                    diag.usb.connected -> palette.statusWarn
+                    else -> palette.statusInfo
+                }
+                SignalRow(
+                    icon = Icons.Rounded.Cable,
+                    iconTint = physicalColor,
+                    title = "USB Cable & Port",
+                    humanValue = physicalSummary,
+                    techDetail = "USB_STATE: connected=${diag.usb.connected} · configured=${diag.usb.configured}"
+                )
 
                 HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 10.dp),
+                    modifier = Modifier.padding(start = 52.dp, top = 4.dp, bottom = 4.dp),
                     color = palette.hairline
                 )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    val ifaceText = if (diag.interfaces.isEmpty()) {
-                        "None (no rndis0/usb0)"
-                    } else {
-                        diag.interfaces.joinToString(", ") {
-                            "${it.name}: ${it.ipv4Address ?: "pending"}"
+                val modeHuman = when {
+                    diag.usb.rndis -> "Sharing network adapter (RNDIS)"
+                    diag.usb.ncm -> "Sharing network adapter (CDC-NCM)"
+                    diag.usb.mtp -> "Locked in File Transfer (MTP)"
+                    diag.usb.connected -> "Charging only (network gadget off)"
+                    else -> "Waiting for USB cable"
+                }
+                val modeTint = when {
+                    diag.usb.rndis || diag.usb.ncm -> palette.statusActive
+                    diag.usb.connected -> palette.statusWarn
+                    else -> palette.statusInfo
+                }
+                SignalRow(
+                    icon = Icons.Rounded.Usb,
+                    iconTint = modeTint,
+                    title = "Phone USB Chip Role",
+                    humanValue = modeHuman,
+                    techDetail = "gadget: rndis=${diag.usb.rndis} · ncm=${diag.usb.ncm} · mtp=${diag.usb.mtp}"
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 52.dp, top = 4.dp, bottom = 4.dp),
+                    color = palette.hairline
+                )
+
+                val ifaceHuman = if (diag.interfaces.isEmpty()) {
+                    "No tethering network interface yet"
+                } else {
+                    diag.interfaces.joinToString(", ") {
+                        "${it.name} (${it.ipv4Address ?: "awaiting DHCP"})"
+                    }
+                }
+                SignalRow(
+                    icon = Icons.Rounded.Lan,
+                    iconTint = if (diag.interfaces.any { it.isUp }) palette.statusActive else MaterialTheme.colorScheme.onSurfaceVariant,
+                    title = "Local Network Interface",
+                    humanValue = ifaceHuman,
+                    techDetail = if (diag.interfaces.isEmpty()) "kernel: awaiting rndis0 / usb0" else "kernel: interface UP (MTU ${diag.interfaces.first().mtu})"
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 52.dp, top = 4.dp, bottom = 4.dp),
+                    color = palette.hairline
+                )
+
+                val upstreamHuman = buildList {
+                    if (diag.upstream.hasCellular) add("Mobile Data ON")
+                    if (diag.upstream.hasWifi) add("Wi-Fi ON")
+                    if (diag.upstream.isVpnActive) add("VPN active (check kill-switch)")
+                }.joinToString(" · ").ifEmpty { "No active internet connection" }
+                SignalRow(
+                    icon = Icons.Rounded.Public,
+                    iconTint = when {
+                        diag.upstream.isVpnActive -> palette.statusWarn
+                        diag.upstream.hasCellular || diag.upstream.hasWifi -> palette.statusActive
+                        else -> palette.statusError
+                    },
+                    title = "Internet & VPN Upstream",
+                    humanValue = upstreamHuman,
+                    techDetail = "validated=${diag.upstream.isValidated} · vpn=${diag.upstream.isVpnActive}"
+                )
+            }
+        }
+
+        // Bitwarden Grouped Vault Section: Quick Android Settings Redirects
+        item {
+            Spacer(Modifier.height(2.dp))
+            VaultSectionHeader("Quick Android Settings")
+        }
+
+        item {
+            SpecularGlassCard(contentPadding = 12.dp) {
+                VaultListRow(
+                    icon = Icons.Rounded.SettingsEthernet,
+                    title = "Hotspot & Tethering",
+                    subtitle = "Open Android USB tethering switch directly",
+                    onClick = {
+                        if (!SettingsNavigator.openTetheringSettings(context)) {
+                            onShowMessage("Could not open Tethering settings.")
                         }
                     }
-                    SignalCell(
-                        modifier = Modifier.weight(1f),
-                        label = "Kernel Net Interface",
-                        value = ifaceText,
-                        monospace = diag.interfaces.isNotEmpty(),
-                        valueColor = if (diag.interfaces.any { it.isUp }) palette.statusActive else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    val upstreamText = buildList {
-                        if (diag.upstream.hasCellular) add("Cellular")
-                        if (diag.upstream.hasWifi) add("Wi-Fi")
-                        if (diag.upstream.isVpnActive) add("VPN")
-                    }.joinToString(" + ").ifEmpty { "Offline" }
-                    SignalCell(
-                        modifier = Modifier.weight(1f),
-                        label = "Upstream Path",
-                        value = upstreamText
-                    )
-                }
-            }
-        }
-
-        // Quick Settings Shortcuts Grid
-        item {
-            SpecularGlassCard {
-                Text(
-                    text = "Quick Settings Redirects",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Jump straight to the exact Android screens without hunting through menus.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 54.dp),
+                    color = palette.hairline
                 )
-                Spacer(Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    QuickShortcutTile(
-                        modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.SettingsEthernet,
-                        title = "Tethering",
-                        subtitle = "USB & Hotspot",
-                        onClick = {
-                            if (!SettingsNavigator.openTetheringSettings(context)) {
-                                onShowMessage("Could not open Tethering settings.")
-                            }
+                VaultListRow(
+                    icon = Icons.Rounded.Tune,
+                    title = "USB Preferences",
+                    subtitle = "Keep 'Connected device' and select USB tethering",
+                    onClick = {
+                        if (!SettingsNavigator.openUsbPreferences(context)) {
+                            onShowMessage("Could not open USB Preferences.")
                         }
-                    )
-                    QuickShortcutTile(
-                        modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.Tune,
-                        title = "USB Mode",
-                        subtitle = "USB Preferences",
-                        onClick = {
-                            if (!SettingsNavigator.openUsbPreferences(context)) {
-                                onShowMessage("Could not open USB Preferences.")
-                            }
+                    }
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 54.dp),
+                    color = palette.hairline
+                )
+                VaultListRow(
+                    icon = Icons.Rounded.SimCard,
+                    title = "SIM & Mobile Data",
+                    subtitle = "Ensure cellular data is active for carrier checks",
+                    onClick = {
+                        if (!SettingsNavigator.openMobileDataSettings(context)) {
+                            onShowMessage("Could not open Mobile Data settings.")
                         }
-                    )
-                }
-
-                Spacer(Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    QuickShortcutTile(
-                        modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.SimCard,
-                        title = "Mobile Data",
-                        subtitle = "SIM & Carrier",
-                        onClick = {
-                            if (!SettingsNavigator.openMobileDataSettings(context)) {
-                                onShowMessage("Could not open Mobile Data settings.")
-                            }
+                    }
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 54.dp),
+                    color = palette.hairline
+                )
+                VaultListRow(
+                    icon = Icons.Rounded.VpnKey,
+                    title = "VPN Settings",
+                    subtitle = "Check if Always-On VPN is blocking tethered packets",
+                    onClick = {
+                        if (!SettingsNavigator.openVpnSettings(context)) {
+                            onShowMessage("Could not open VPN settings.")
                         }
-                    )
-                    QuickShortcutTile(
-                        modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.VpnKey,
-                        title = "VPN",
-                        subtitle = "Active Tunnels",
-                        onClick = {
-                            if (!SettingsNavigator.openVpnSettings(context)) {
-                                onShowMessage("Could not open VPN settings.")
-                            }
-                        }
-                    )
-                }
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun SignalCell(
-    modifier: Modifier = Modifier,
-    label: String,
-    value: String,
-    monospace: Boolean = false,
-    valueColor: Color = MaterialTheme.colorScheme.onSurface
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = value,
-            style = if (monospace) {
-                MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono)
-            } else {
-                MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
-            },
-            color = valueColor
-        )
-    }
-}
-
-@Composable
-private fun QuickShortcutTile(
-    modifier: Modifier = Modifier,
+private fun SignalRow(
     icon: ImageVector,
+    iconTint: Color,
     title: String,
-    subtitle: String,
-    onClick: () -> Unit
+    humanValue: String,
+    techDetail: String
 ) {
     val palette = LocalReflectionPalette.current
-    Surface(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = if (palette.isDark) Color(0xFF1A263D) else Color(0xFFF3F6FD),
-        border = BorderStroke(1.dp, palette.bezelRim)
+    val iconBg = if (palette.isDark) iconTint.copy(alpha = 0.14f) else iconTint.copy(alpha = 0.10f)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.Top
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(iconBg)
+                .border(BorderStroke(1.dp, iconTint.copy(alpha = 0.22f)), RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center
+        ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
+                tint = iconTint,
+                modifier = Modifier.size(18.dp)
             )
-            Spacer(Modifier.height(8.dp))
+        }
+
+        Spacer(Modifier.width(12.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = humanValue,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface
             )
+            Spacer(Modifier.height(2.dp))
             Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelMedium,
+                text = techDetail,
+                style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMono),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

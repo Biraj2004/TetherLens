@@ -4,10 +4,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,26 +23,33 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.biraj.tetherlens.TetherLensUiState
 import dev.biraj.tetherlens.core.SettingsNavigator
+import dev.biraj.tetherlens.ui.components.CenteredScreenHeader
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
 import dev.biraj.tetherlens.ui.components.SpecularStatusPill
+import dev.biraj.tetherlens.ui.components.VaultSectionHeader
+import dev.biraj.tetherlens.ui.components.tactilePressScale
 import dev.biraj.tetherlens.ui.theme.JetBrainsMono
 import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BridgeScreen(
     uiState: TetherLensUiState,
@@ -57,6 +64,31 @@ fun BridgeScreen(
     val palette = LocalReflectionPalette.current
     val shizuku = uiState.shizuku
 
+    val (pillText, pillColor, pillBg) = when {
+        shizuku.hasPermission && shizuku.isBinderAlive -> Triple(
+            "Bridge Ready",
+            palette.statusActive,
+            palette.statusActiveBg
+        )
+        shizuku.isBinderAlive -> Triple(
+            "Needs Auth",
+            palette.statusWarn,
+            palette.statusWarnBg
+        )
+        shizuku.isInstalled -> Triple(
+            "Stopped",
+            palette.statusWarn,
+            palette.statusWarnBg
+        )
+        else -> Triple(
+            "Optional",
+            palette.statusInfo,
+            palette.statusInfoBg
+        )
+    }
+
+    val modes = listOf("rndis" to "RNDIS (Universal)", "ncm" to "CDC-NCM (Modern)")
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -65,32 +97,22 @@ fun BridgeScreen(
             start = 16.dp,
             end = 16.dp,
             top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 20.dp
+            bottom = contentPadding.calculateBottomPadding() + 24.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Optional Bridge & Export",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Standard diagnostics work without privileges. Shizuku is optional for stalled ROMs.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-            }
+            CenteredScreenHeader(
+                title = "Recovery & Report",
+                subtitle = "Optional non-root USB switch plus safe diagnostic export"
+            )
         }
 
-        // Optional Shizuku Mode
+        item {
+            VaultSectionHeader("Optional Shizuku Fallback")
+        }
+
+        // Optional Shizuku Recovery Card
         item {
             SpecularGlassCard(elevated = true) {
                 Row(
@@ -98,7 +120,10 @@ fun BridgeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.AutoFixHigh,
                             contentDescription = null,
@@ -106,99 +131,147 @@ fun BridgeScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Optional Shizuku Bridge",
-                            style = MaterialTheme.typography.titleLarge
+                            text = "USB Mode Bridge",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    val (pillText, pillColor, pillBg) = when {
-                        shizuku.hasPermission && shizuku.isBinderAlive -> Triple(
-                            "Ready",
-                            palette.statusActive,
-                            palette.statusActiveBg
-                        )
-                        shizuku.isBinderAlive -> Triple(
-                            "Needs Auth",
-                            palette.statusWarn,
-                            palette.statusWarnBg
-                        )
-                        shizuku.isInstalled -> Triple(
-                            "Service Stopped",
-                            palette.statusWarn,
-                            palette.statusWarnBg
-                        )
-                        else -> Triple(
-                            "Optional",
-                            palette.statusInfo,
-                            palette.statusInfoBg
-                        )
-                    }
+                    Spacer(Modifier.width(8.dp))
                     SpecularStatusPill(pillText, pillColor, pillBg)
                 }
 
                 Spacer(Modifier.height(10.dp))
 
                 Text(
-                    text = "Only needed when your phone's Settings UI ignores the USB tethering toggle (such as some Android 16 carrier-entitlement builds). Shizuku uses Wireless Debugging on-device with zero root.",
+                    text = "Only needed if your phone ignores the Settings USB tethering tap (for example Android 16 carrier-entitlement stalls). Shizuku uses Wireless Debugging locally with zero root.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(Modifier.height(12.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = uiState.preferredShizukuMode == "rndis",
-                        onClick = { onSelectPreferredMode("rndis") },
-                        label = { Text("RNDIS (Universal)") }
-                    )
-                    FilterChip(
-                        selected = uiState.preferredShizukuMode == "ncm",
-                        onClick = { onSelectPreferredMode("ncm") },
-                        label = { Text("CDC-NCM (Modern)") }
-                    )
+                // Non-destructive Safety Callout
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (palette.isDark) Color(0xFF102420) else Color(0xFFF0FAF5),
+                    border = BorderStroke(1.dp, palette.statusActive.copy(alpha = 0.24f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.VerifiedUser,
+                            contentDescription = null,
+                            tint = palette.statusActive,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = "Zero-brick safety: requests temporary runtime USB modes only (rndis / ncm / mtp). Resets cleanly when unplugged or rebooted.",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
 
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                // Segmented USB mode selector (never breaks or overflows on compact phones)
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    modes.forEachIndexed { index, (modeKey, modeLabel) ->
+                        SegmentedButton(
+                            selected = uiState.preferredShizukuMode == modeKey,
+                            onClick = { onSelectPreferredMode(modeKey) },
+                            shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = modes.size
+                            ),
+                            label = {
+                                Text(
+                                    text = modeLabel,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    val primaryModifier = Modifier
+                        .weight(1f)
+                        .tactilePressScale()
                     if (!shizuku.isInstalled || !shizuku.isBinderAlive) {
                         Button(
                             onClick = { SettingsNavigator.openShizukuOrStore(context) },
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = primaryModifier
                         ) {
-                            Text(if (shizuku.isInstalled) "Start Shizuku" else "Get Shizuku (Optional)")
+                            Text(
+                                text = if (shizuku.isInstalled) "Start Shizuku" else "Get Shizuku",
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     } else if (!shizuku.hasPermission) {
                         Button(
                             onClick = onRequestShizukuPermission,
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = primaryModifier
                         ) {
-                            Text("Authorize Shizuku")
+                            Text(
+                                text = "Authorize",
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     } else {
                         Button(
                             onClick = { onTriggerShizukuSwitch(uiState.preferredShizukuMode) },
                             enabled = !shizuku.isExecuting,
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = primaryModifier
                         ) {
                             Text(
-                                if (shizuku.isExecuting) {
+                                text = if (shizuku.isExecuting) {
                                     "Switching..."
                                 } else {
-                                    "Switch USB to ${uiState.preferredShizukuMode.uppercase()}"
-                                }
+                                    "Enable ${uiState.preferredShizukuMode.uppercase()}"
+                                },
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
 
                     OutlinedButton(
                         onClick = { SettingsNavigator.openDeveloperOptions(context) },
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, palette.bezelRim),
+                        modifier = Modifier
+                            .weight(1f)
+                            .tactilePressScale()
                     ) {
-                        Text("Developer Options")
+                        Text(
+                            text = "Dev Options",
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
 
@@ -213,21 +286,30 @@ fun BridgeScreen(
             }
         }
 
+        item {
+            Spacer(Modifier.height(2.dp))
+            VaultSectionHeader("Zero-PII Snapshot Export")
+        }
+
         // Export Zero-PII Report
         item {
             SpecularGlassCard {
                 Text(
-                    text = "Export Diagnostic Snapshot",
-                    style = MaterialTheme.typography.titleMedium
+                    text = "Share Diagnostic Summary",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Copy or share your live USB state, interface status, and verdict. Serial numbers, MAC addresses, and personal identifiers are excluded.",
+                    text = "Copies your USB state, kernel interfaces, and verdict without serial numbers, IMEI, MAC addresses, or phone numbers.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Button(
                         onClick = {
                             val report = onBuildReport()
@@ -235,11 +317,14 @@ fun BridgeScreen(
                             cm.setPrimaryClip(ClipData.newPlainText("TetherLens Report", report))
                             onShowMessage("Zero-PII diagnostic report copied.")
                         },
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .tactilePressScale()
                     ) {
                         Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Copy Report")
+                        Text("Copy", maxLines = 1, softWrap = false)
                     }
                     OutlinedButton(
                         onClick = {
@@ -251,11 +336,15 @@ fun BridgeScreen(
                             }
                             context.startActivity(Intent.createChooser(share, "Share diagnostic report"))
                         },
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, palette.bezelRim),
+                        modifier = Modifier
+                            .weight(1f)
+                            .tactilePressScale()
                     ) {
                         Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Share")
+                        Text("Share", maxLines = 1, softWrap = false)
                     }
                 }
             }

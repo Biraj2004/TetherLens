@@ -94,15 +94,15 @@ data class DiagnosticSnapshot(
 
 enum class OemBrand(val displayName: String) {
     VIVO("Vivo / iQOO"),
-    OPPO_REALME_ONEPLUS("OPPO / Realme / OnePlus"),
-    SAMSUNG("Samsung One UI"),
-    XIAOMI("Xiaomi / Redmi / POCO"),
-    PIXEL_STOCK("Pixel / Stock Android")
+    OPPO_REALME_ONEPLUS("OPPO / OnePlus"),
+    SAMSUNG("Samsung"),
+    XIAOMI("Xiaomi / POCO"),
+    PIXEL_STOCK("Pixel / Stock")
 }
 
 enum class GuideTrack(val label: String) {
-    PHONE("Phone Steps"),
-    LAPTOP("Laptop / PC Steps")
+    PHONE("Phone Guide"),
+    LAPTOP("Laptop / PC")
 }
 
 @Immutable
