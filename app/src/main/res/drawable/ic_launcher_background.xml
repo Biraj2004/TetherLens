@@ -13,14 +13,14 @@
                 android:startX="0"
                 android:startY="0"
                 android:type="linear">
-                <item android:color="#FFF3F7FF" android:offset="0.0" />
+                <item android:color="#FFF6F9FF" android:offset="0.0" />
                 <item android:color="#FFDCE8FF" android:offset="0.55" />
-                <item android:color="#FFC3D8FF" android:offset="1.0" />
+                <item android:color="#FFC5DAFF" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Specular light reflection arc -->
+    <!-- Specular optical light reflection arc matching original icon -->
     <path
-        android:fillColor="#55FFFFFF"
-        android:pathData="M-12,18 C22,-8 78,-4 120,28 L120,-10 L-12,-10 Z" />
+        android:fillColor="#8CFFFFFF"
+        android:pathData="M0,21 C29,-3 74,2 108,27 L108,0 L0,0 Z" />
 </vector>

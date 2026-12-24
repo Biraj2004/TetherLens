@@ -357,15 +357,29 @@ fun TetherLensEmblem(
     Surface(
         modifier = modifier.size(size),
         shape = RoundedCornerShape(size * 0.28f),
-        color = if (palette.isDark) Color(0xFF1A253B) else Color(0xFFEFF4FF),
-        border = BorderStroke(1.dp, palette.bezelRim)
+        color = Color(0xFFF3F7FF),
+        border = BorderStroke(1.dp, palette.bezelRim),
+        shadowElevation = if (palette.isDark) 0.dp else 2.dp
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = "TetherLens Icon",
+        // Scale 108dp adaptive artboard by ~1.38x so the 72dp safe-zone emblem fills cleanly in Dark & Light modes
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(size * 0.08f)
-        )
+                .graphicsLayer {
+                    scaleX = 1.38f
+                    scaleY = 1.38f
+                }
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_background),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize()
+            )
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = "TetherLens Icon",
+                modifier = Modifier.fillMaxSize()
+            )
+        }
     }
 }

@@ -2,6 +2,10 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [1.0.5] - 2026-12-24
+### Fixed
+- **Original App Icon Parity Across Dark Mode, Light Mode & Launchers:** Layered `ic_launcher_background` + `ic_launcher_foreground` inside `TetherLensEmblem` so in-app icons always preserve the original optical daylight badge in both Dark Mode and Light Mode, added dedicated clean-contour `ic_launcher_monochrome.xml` for Android 13–16 themed launchers, centered foreground rings comfortably inside the `66dp` adaptive safe zone, and generated standard `mipmap-mdpi` through `mipmap-xxxhdpi` fallback launcher icons.
+
 ## [1.0.4] - 2026-12-24
 ### Added
 - **Strict Path-Filtered Android CI & Release Workflows:** Split Android CI ([`.github/workflows/android-ci.yml`](./.github/workflows/android-ci.yml)) to run only on Android code changes (`app/**`, Gradle files) so website, README, and docs updates never trigger Android CI, while keeping tag releases ([`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml)) publishing universal/unsigned/debug APKs, Play Store `.aab`, and `SHA256SUMS.txt`.

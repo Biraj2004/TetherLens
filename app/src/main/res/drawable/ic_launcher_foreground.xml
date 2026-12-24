@@ -5,32 +5,32 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Optical lens ring -->
+    <!-- Optical lens ring safely centered inside the 66dp adaptive safe zone -->
     <path
-        android:pathData="M54,23 A31,31 0 1,1 53.99,23 Z"
-        android:strokeWidth="4.5"
-        android:fillColor="#1AFFFFFF">
+        android:pathData="M54,27 A27,27 0 1,1 53.99,27 Z"
+        android:strokeWidth="4.2"
+        android:fillColor="#61FFFFFF">
         <aapt:attr name="android:strokeColor">
             <gradient
                 android:endX="78"
-                android:endY="82"
+                android:endY="81"
                 android:startX="30"
-                android:startY="26"
+                android:startY="27"
                 android:type="linear">
-                <item android:color="#FF1E5EFF" android:offset="0.0" />
-                <item android:color="#FF0E8A78" android:offset="1.0" />
+                <item android:color="#FF1652E6" android:offset="0.0" />
+                <item android:color="#FF0D8572" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Specular top reflection highlight -->
+    <!-- Specular top highlight -->
     <path
-        android:pathData="M34,39 A25,25 0 0,1 67,31"
-        android:strokeWidth="2.5"
+        android:pathData="M35,41 A22,22 0 0,1 67,33"
+        android:strokeWidth="2.4"
         android:strokeLineCap="round"
-        android:strokeColor="#CCFFFFFF"
+        android:strokeColor="#E6FFFFFF"
         android:fillColor="#00000000" />
-    <!-- USB trident + pulse bridge symbol -->
+    <!-- Centered USB trident symbol matching original icon -->
     <path
-        android:fillColor="#FF1547D4"
-        android:pathData="M54,35 L58.5,42 L55.8,42 L55.8,52.5 L62.5,47.8 L62.5,45.5 C61.1,44.9 60.2,43.5 60.2,41.9 C60.2,39.7 62,38 64.2,38 C66.4,38 68.2,39.7 68.2,41.9 C68.2,43.6 67.1,45 65.7,45.6 L65.7,49.5 L55.8,56.3 L55.8,64.2 C58,65 59.5,67 59.5,69.5 C59.5,72.5 57,75 54,75 C51,75 48.5,72.5 48.5,69.5 C48.5,67 50,65 52.2,64.2 L52.2,60.1 L42.3,53.3 L42.3,49 L40.3,49 L40.3,42.5 L47.3,42.5 L47.3,49 L45.5,49 L45.5,51.6 L52.2,56.2 L52.2,42 L49.5,42 Z" />
+        android:fillColor="#FF1652E6"
+        android:pathData="M54,36.5 L58.2,43.3 L55.7,43.3 L55.7,53.2 L61.9,48.8 L61.9,46.7 C60.6,46.1 59.8,44.8 59.8,43.4 C59.8,41.4 61.5,39.8 63.5,39.8 C65.5,39.8 67.2,41.4 67.2,43.4 C67.2,44.9 66.2,46.2 64.9,46.8 L64.9,50.5 L55.7,56.9 L55.7,64.3 C57.7,65.1 59.1,67 59.1,69.2 C59.1,72.1 56.8,74.3 54,74.3 C51.2,74.3 48.9,72.1 48.9,69.2 C48.9,67 50.3,65.1 52.3,64.3 L52.3,60.4 L43.1,54 L43.1,50 L41.2,50 L41.2,44 L47.7,44 L47.7,50 L46.1,50 L46.1,52.4 L52.3,56.7 L52.3,43.3 L49.8,43.3 Z" />
 </vector>

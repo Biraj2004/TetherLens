@@ -69,3 +69,20 @@ const icoBuf = buildIco([
 ]);
 fs.writeFileSync(path.join(docsDir, 'favicon.ico'), icoBuf);
 console.log(`Generated docs/favicon.ico (${icoBuf.length} bytes)`);
+
+// Also emit legacy / OEM-fallback Android launcher mipmap PNGs from the exact same original logo.svg
+const roundSvg = logoSvg.replace('rx="30"', 'rx="64"');
+const resDir = path.join(root, 'app', 'src', 'main', 'res');
+const mipmaps = [
+  ['mipmap-mdpi', 48],
+  ['mipmap-hdpi', 72],
+  ['mipmap-xhdpi', 96],
+  ['mipmap-xxhdpi', 144],
+  ['mipmap-xxxhdpi', 192]
+];
+for (const [folder, size] of mipmaps) {
+  const dir = path.join(resDir, folder);
+  fs.mkdirSync(dir, { recursive: true });
+  renderPng(logoSvg, size, path.join(dir, 'ic_launcher.png'));
+  renderPng(roundSvg, size, path.join(dir, 'ic_launcher_round.png'));
+}
