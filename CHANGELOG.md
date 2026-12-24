@@ -2,6 +2,14 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [1.0.8] - 2026-12-24
+### Changed
+- **Single Clean Public Release APK (`TetherLens-<tag>.apk`):** Simplified `.github/workflows/android-release.yml` so GitHub Releases attach only the single universal release APK named cleanly `TetherLens-<tag>.apk` plus `SHA256SUMS.txt`, with clear open-source install-safety and code-audit release notes.
+
+### Fixed
+- **Full-Height Legal Bottom Sheets & Safe Area Padding (`InfoScreen.kt`):** Added `key(doc)` + `rememberModalBottomSheetState(skipPartiallyExpanded = true)`, `WindowInsets.safeDrawing` horizontal/bottom insets, scrollable body layout, and pinned **Open Web Page** / **Close** action buttons so **Privacy Policy**, **Terms of Use**, and **Apache License 2.0 & Trademarks** all open fully without half-sheet truncation or navigation-bar obstruction.
+- **Clean Optical Logo Geometry & Transparent Corners Everywhere:** Wrapped [`assets/logo.svg`](./assets/logo.svg) layers inside an `rx="30"` `<clipPath>` (synced automatically to `docs/assets/logo.svg`, `docs/favicon.svg`, `apple-touch-icon.png`, `android-chrome-*.png`, and circular/squircle `mipmap-*` launchers) so all 4 corners stay 100% transparent, and removed the off-center white inner arc and hard top wave from `assets/logo.svg`, `assets/og-image.svg`, `ic_launcher_background.xml`, and `ic_launcher_foreground.xml` in favor of a smooth feathered top-left optical glow.
+
 ## [1.0.7] - 2026-12-24
 ### Added
 - **Local Release Staging & Maintainer Context (`scripts/build-local-release.ps1` + `AGENT_CONTEXT.md`):** Added git-ignored `local-builds/` staging generating all 4 dynamic maintainer artifacts (`universal.apk`, `release-unsigned.apk`, `debug.apk`, `.aab`, plus `SHA256SUMS.txt`) and added [`AGENT_CONTEXT.md`](./AGENT_CONTEXT.md) capturing architecture, OEM routing, and CI rules without hardcoded values.

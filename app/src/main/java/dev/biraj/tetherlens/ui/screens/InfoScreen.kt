@@ -7,11 +7,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,18 +30,24 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,6 +63,7 @@ import dev.biraj.tetherlens.ui.components.VaultListRow
 import dev.biraj.tetherlens.ui.components.VaultSectionHeader
 import dev.biraj.tetherlens.ui.theme.JetBrainsMono
 import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
+import kotlinx.coroutines.launch
 
 private enum class LegalDocument(
     val title: String,
@@ -96,6 +107,7 @@ fun InfoScreen(
 ) {
     val context = LocalContext.current
     val palette = LocalReflectionPalette.current
+    val scope = rememberCoroutineScope()
     var activeLegalDoc by remember { mutableStateOf<LegalDocument?>(null) }
 
     val openLink: (String) -> Unit = { url ->
@@ -206,7 +218,7 @@ fun InfoScreen(
                     icon = Icons.Rounded.Description,
                     iconTint = palette.statusInfo,
                     title = "GitHub Releases & Companion",
-                    subtitle = "Signed APK & Win_Fix_And_Enable_USB_Tethering.bat",
+                    subtitle = "Release APK & Win_Fix_And_Enable_USB_Tethering.bat",
                     trailing = {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
@@ -320,39 +332,80 @@ fun InfoScreen(
     }
 
     activeLegalDoc?.let { doc ->
-        ModalBottomSheet(
-            onDismissRequest = { activeLegalDoc = null },
-            containerColor = palette.glassSurfaceElevated,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 28.dp)
-                    .verticalScroll(rememberScrollState())
+        key(doc) {
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ModalBottomSheet(
+                onDismissRequest = { activeLegalDoc = null },
+                sheetState = sheetState,
+                containerColor = palette.glassSurfaceElevated,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentWindowInsets = {
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+                }
             ) {
-                Text(
-                    text = doc.title,
-                    style = MaterialTheme.typography.headlineSmall
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = doc.body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 4.dp, bottom = 20.dp)
                 ) {
-                    TextButton(onClick = { openLink(doc.webUrl) }) {
-                        Text("Open Web Page")
+                    Text(
+                        text = doc.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        Text(
+                            text = doc.body,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                    Spacer(Modifier.width(8.dp))
-                    TextButton(onClick = { activeLegalDoc = null }) {
-                        Text("Close")
+                    Spacer(Modifier.height(16.dp))
+                    HorizontalDivider(color = palette.hairline)
+                    Spacer(Modifier.height(14.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { openLink(doc.webUrl) },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text("Open Web Page", maxLines = 1, softWrap = false)
+                        }
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    sheetState.hide()
+                                }.invokeOnCompletion {
+                                    if (!sheetState.isVisible) {
+                                        activeLegalDoc = null
+                                    }
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text("Close", maxLines = 1, softWrap = false)
+                        }
                     }
                 }
             }

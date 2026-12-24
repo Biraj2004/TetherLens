@@ -41,10 +41,9 @@ TetherLens diagnoses silent USB tethering failures between Android phones and Wi
 ### Public GitHub Releases (Minimal End-User Artifacts Only)
 - `.github/workflows/android-release.yml` runs ONLY on `v*.*.*` semantic tags (or manual `workflow_dispatch`).
 - Public Releases attach **only**:
-  - `TetherLens-<tag>-universal.apk` (signed minified APK)
-  - `TetherLens-<tag>-release-unsigned.apk` (reproducible unsigned APK for verification / F-Droid)
+  - `TetherLens-<tag>.apk` (the universal minified release build, named cleanly without `-universal`)
   - `SHA256SUMS.txt`
-- Public GitHub Releases intentionally **exclude** `.aab` Play Store bundles and `-debug.apk` binaries; Play Store and F-Droid store submissions remain strictly owner-managed.
+- Public GitHub Releases intentionally **exclude** `.aab` Play Store bundles, `-debug.apk`, and duplicate unsigned APKs, and include an open-source install-safety disclaimer explaining the build is store-unsigned/self-signed, 100% offline (`NO INTERNET`), and open for full source review. Play Store / store submissions remain strictly owner-managed.
 
 ### Local Maintainer Staging (`local-builds/`, Git-Ignored)
 - `local-builds/` (listed in `.gitignore`, never pushed) holds all four full maintainer artifacts generated dynamically for the current version in `app/build.gradle.kts` via `scripts/build-local-release.ps1`:

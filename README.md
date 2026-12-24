@@ -93,7 +93,7 @@ cd TetherLens
 
 ### Release Channels & Dynamic Versioning
 - **Path-Filtered CI ([`.github/workflows/android-ci.yml`](./.github/workflows/android-ci.yml)):** Runs Android unit tests and lint checks on `main` only when Android source or Gradle files change.
-- **Tag-Triggered Public Releases ([`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml)):** Builds and publishes public release APKs (`universal.apk`, `release-unsigned.apk`) plus `SHA256SUMS.txt` whenever a `v*.*.*` tag is pushed.
+- **Tag-Triggered Public Releases ([`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml)):** Builds and publishes a single clean universal release APK (`TetherLens-<tag>.apk`) plus `SHA256SUMS.txt` whenever a `v*.*.*` tag is pushed.
 - **Dynamic Version Bumpers ([`.github/workflows/bump-patch-release.yml`](./.github/workflows/bump-patch-release.yml) & [`scripts/bump-patch-version.ps1`](./scripts/bump-patch-version.ps1)):** Dynamically compute next semantic versions and sync Gradle and website metadata.
 - **Local Staging & Engineering Context:** See [`AGENT_CONTEXT.md`](./AGENT_CONTEXT.md) for maintainer context and git-ignored local build staging rules.
 

@@ -9,7 +9,7 @@
     <path
         android:pathData="M54,27 A27,27 0 1,1 53.99,27 Z"
         android:strokeWidth="4.2"
-        android:fillColor="#61FFFFFF">
+        android:fillColor="#85FFFFFF">
         <aapt:attr name="android:strokeColor">
             <gradient
                 android:endX="78"
@@ -22,13 +22,6 @@
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Specular top highlight -->
-    <path
-        android:pathData="M35,41 A22,22 0 0,1 67,33"
-        android:strokeWidth="2.4"
-        android:strokeLineCap="round"
-        android:strokeColor="#E6FFFFFF"
-        android:fillColor="#00000000" />
     <!-- Centered USB trident symbol matching original icon -->
     <path
         android:fillColor="#FF1652E6"

@@ -28,7 +28,9 @@ function renderPng(svg, width, outPath, useFonts = false) {
   return pngData;
 }
 
-// Copy favicon.svg
+// Sync SVG brand marks and favicons
+fs.mkdirSync(path.join(docsDir, 'assets'), { recursive: true });
+fs.copyFileSync(path.join(root, 'assets', 'logo.svg'), path.join(docsDir, 'assets', 'logo.svg'));
 fs.copyFileSync(path.join(root, 'assets', 'logo.svg'), path.join(docsDir, 'favicon.svg'));
 
 const png16 = renderPng(logoSvg, 16, path.join(docsDir, 'favicon-16x16.png'));
@@ -71,7 +73,7 @@ fs.writeFileSync(path.join(docsDir, 'favicon.ico'), icoBuf);
 console.log(`Generated docs/favicon.ico (${icoBuf.length} bytes)`);
 
 // Also emit legacy / OEM-fallback Android launcher mipmap PNGs from the exact same original logo.svg
-const roundSvg = logoSvg.replace('rx="30"', 'rx="64"');
+const roundSvg = logoSvg.replaceAll('rx="30"', 'rx="64"');
 const resDir = path.join(root, 'app', 'src', 'main', 'res');
 const mipmaps = [
   ['mipmap-mdpi', 48],

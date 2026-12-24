@@ -36,7 +36,7 @@ jobs:
       - name: Build Release APK
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Determine release version & sign universal APK
+      - name: Determine release version & prepare universal APK
         id: pkg
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
@@ -49,8 +49,11 @@ jobs:
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
+          # Universal release APK output (clean public filename: TetherLens-<version>.apk)
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release-unsigned.apk "dist/TetherLens-${VERSION}-release-unsigned.apk"
+          UNSIGNED_TMP="dist/.tmp-universal-unsigned.apk"
+          RELEASE_APK="dist/TetherLens-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "${UNSIGNED_TMP}"
 
           BUILD_TOOLS_DIR="$(find "${ANDROID_HOME}/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)"
           if [[ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]]; then
@@ -60,10 +63,11 @@ jobs:
               --ks-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}" \
               --ks-pass "pass:${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
               --key-pass "pass:${{ secrets.ANDROID_KEY_PASSWORD }}" \
-              --out "dist/TetherLens-${VERSION}-universal.apk" \
-              "dist/TetherLens-${VERSION}-release-unsigned.apk"
+              --out "${RELEASE_APK}" \
+              "${UNSIGNED_TMP}"
             rm -f release.jks
           else
+            # Sign with ephemeral CI certificate so Android PackageInstaller accepts the universal APK cleanly
             keytool -genkeypair -v -keystore ci-ephemeral.jks -alias tetherlens \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass tetherlens -keypass tetherlens \
@@ -72,12 +76,12 @@ jobs:
               --ks ci-ephemeral.jks \
               --ks-pass pass:tetherlens \
               --key-pass pass:tetherlens \
-              --out "dist/TetherLens-${VERSION}-universal.apk" \
-              "dist/TetherLens-${VERSION}-release-unsigned.apk"
+              --out "${RELEASE_APK}" \
+              "${UNSIGNED_TMP}"
             rm -f ci-ephemeral.jks
           fi
 
-          rm -f dist/*.idsig
+          rm -f "${UNSIGNED_TMP}" dist/*.idsig
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: Upload CI release artifacts
@@ -97,17 +101,19 @@ jobs:
             ## TetherLens ${{ steps.pkg.outputs.version }}
             USB Tethering Root-Cause Diagnostics & Recovery for Android.
 
-            ### Included Release Assets
-            - `TetherLens-${{ steps.pkg.outputs.version }}-universal.apk` (Ready-to-install minified APK with R8)
-            - `TetherLens-${{ steps.pkg.outputs.version }}-release-unsigned.apk` (Reproducible unsigned APK for verification / F-Droid builds)
-            - `SHA256SUMS.txt` (SHA-256 verification checksums)
+            ### Download
+            - **`TetherLens-${{ steps.pkg.outputs.version }}.apk`** — Single universal release APK (supports `arm64-v8a`, `armeabi-v7a`, and `x86_64` with R8 code shrinking).
+            - **`SHA256SUMS.txt`** — SHA-256 verification checksum.
+
+            ### Verification & Install Safety Notice
+            - **Store-Unsigned Direct Build:** This GitHub Release APK is unsigned by Google Play / any third-party app store (self-signed cleanly by CI so Android PackageInstaller can install it directly). It is **completely safe to install**.
+            - **100% Offline & Zero Telemetry:** TetherLens omits `android.permission.INTERNET` at the manifest level, sets `android:allowBackup="false"`, and contains zero ads, analytics, or network calls.
+            - **Open Source & Auditable:** Anyone is welcome to review every line of Kotlin, manifest, and Windows script source code in this repository, inspect the automated GitHub Actions build logs, or compile cleanly from source before installing.
 
             ### Highlights
-            - 100% offline (`NO INTERNET permission`), zero telemetry, no root required.
-            - Live `USB_STATE` & `rndis0`/`usb0` interface diagnostics + OEM-native Android Settings shortcuts.
-            - Sequential Phone & Windows/macOS checklists + optional Windows ADB companion script.
+            - Live `USB_STATE`, USB controller, and `rndis0`/`usb0` interface diagnostics with OEM-native Android Settings routing.
+            - Sequential Phone and Windows/macOS step-by-step checklists + optional Windows ADB companion (`Win_Fix_And_Enable_USB_Tethering.bat`).
             - Optional non-root Shizuku bridge (`svc usb setFunctions rndis/ncm`) for Android builds whose Settings UI stalls.
           files: |
-            dist/TetherLens-${{ steps.pkg.outputs.version }}-universal.apk
-            dist/TetherLens-${{ steps.pkg.outputs.version }}-release-unsigned.apk
+            dist/TetherLens-${{ steps.pkg.outputs.version }}.apk
             dist/SHA256SUMS.txt

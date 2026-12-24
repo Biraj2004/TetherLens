@@ -5,18 +5,23 @@
       <stop offset="55%" stop-color="#DCE8FF"/>
       <stop offset="100%" stop-color="#C5DAFF"/>
     </linearGradient>
+    <radialGradient id="topGlow" cx="28" cy="22" r="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="58%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="ring" x1="28" y1="24" x2="98" y2="104" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#1652E6"/>
       <stop offset="100%" stop-color="#0D8572"/>
     </linearGradient>
-    <linearGradient id="sheen" x1="20" y1="12" x2="90" y2="70" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05"/>
-    </linearGradient>
+    <clipPath id="cardClip">
+      <rect width="128" height="128" rx="30"/>
+    </clipPath>
   </defs>
-  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
-  <path d="M0 24C34 -4 88 2 128 32V0H0V24Z" fill="#FFFFFF" fill-opacity="0.55"/>
-  <circle cx="64" cy="64" r="38" fill="#FFFFFF" fill-opacity="0.38" stroke="url(#ring)" stroke-width="5.5"/>
-  <path d="M36 48C44 33 65 27 83 34" stroke="url(#sheen)" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M64 38L69.5 47H66.2V60.2L74.5 54.4V51.6C72.8 50.8 71.7 49.1 71.7 47.2C71.7 44.5 73.9 42.4 76.6 42.4C79.3 42.4 81.5 44.5 81.5 47.2C81.5 49.2 80.2 51 78.5 51.7V56.6L66.2 65.1V75C68.9 76 70.8 78.5 70.8 81.5C70.8 85.3 67.8 88.3 64 88.3C60.2 88.3 57.2 85.3 57.2 81.5C57.2 78.5 59.1 76 61.8 75V69.8L49.5 61.3V56H47V48H55.7V56H53.5V59.2L61.8 64.9V47H58.5L64 38Z" fill="#1652E6"/>
+  <g clip-path="url(#cardClip)">
+    <rect width="128" height="128" fill="url(#bg)"/>
+    <rect width="128" height="128" fill="url(#topGlow)"/>
+    <circle cx="64" cy="64" r="38" fill="#FFFFFF" fill-opacity="0.52" stroke="url(#ring)" stroke-width="5.5"/>
+    <path d="M64 38L69.5 47H66.2V60.2L74.5 54.4V51.6C72.8 50.8 71.7 49.1 71.7 47.2C71.7 44.5 73.9 42.4 76.6 42.4C79.3 42.4 81.5 44.5 81.5 47.2C81.5 49.2 80.2 51 78.5 51.7V56.6L66.2 65.1V75C68.9 76 70.8 78.5 70.8 81.5C70.8 85.3 67.8 88.3 64 88.3C60.2 88.3 57.2 85.3 57.2 81.5C57.2 78.5 59.1 76 61.8 75V69.8L49.5 61.3V56H47V48H55.7V56H53.5V59.2L61.8 64.9V47H58.5L64 38Z" fill="#1652E6"/>
+  </g>
 </svg>
