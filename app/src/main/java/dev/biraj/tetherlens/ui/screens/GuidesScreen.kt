@@ -32,11 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.biraj.tetherlens.TetherLensUiState
-import dev.biraj.tetherlens.core.SettingsNavigator
 import dev.biraj.tetherlens.model.GuideContent
 import dev.biraj.tetherlens.model.GuideShortcut
 import dev.biraj.tetherlens.model.GuideStep
@@ -57,9 +55,8 @@ fun GuidesScreen(
     contentPadding: PaddingValues,
     onSelectTrack: (GuideTrack) -> Unit,
     onSelectBrand: (OemBrand) -> Unit,
-    onShowMessage: (String) -> Unit
+    onLaunchShortcut: (GuideShortcut) -> Unit
 ) {
-    val context = LocalContext.current
     val palette = LocalReflectionPalette.current
     val steps = if (uiState.selectedTrack == GuideTrack.PHONE) {
         GuideContent.phoneStepsFor(uiState.selectedBrand)
@@ -153,11 +150,7 @@ fun GuidesScreen(
                     GuideStepRow(
                         stepNumber = idx + 1,
                         step = step,
-                        onLaunchShortcut = { shortcut ->
-                            if (!SettingsNavigator.openShortcut(context, shortcut)) {
-                                onShowMessage("Could not open ${shortcut.buttonLabel} on this ROM.")
-                            }
-                        }
+                        onLaunchShortcut = onLaunchShortcut
                     )
                     if (idx < steps.lastIndex) {
                         HorizontalDivider(

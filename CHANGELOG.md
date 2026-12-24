@@ -2,6 +2,11 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [1.0.9] - 2026-12-24
+### Fixed
+- **USB Preferences Routing & Guided Helper Sheet (`SettingsNavigator.kt` + `GlassSurfaces.kt`):** Added runtime permission checking (`resolved.permission`) so Android 9-16 `MANAGE_USB`-protected `UsbDetailsActivity` / `UsbModeChooserActivity` components never throw silent `SecurityException`s or dump users onto unrelated Bluetooth menus when USB Debugging is off. When the OS restricts third-party apps from opening the 'Use USB for' popup directly, TetherLens now presents an in-app **How to open USB Preferences** bottom sheet with numbered Notification Shade instructions plus one-tap **Tethering Settings** and **Connected Devices** shortcuts.
+- **OEM-Native Mobile Network Routing Across Manufacturers:** Updated `SettingsNavigator.buildMobileDataTargets` and `<queries>` (`AndroidManifest.xml`) so **Vivo OriginOS/Funtouch OS** opens `Settings$NetworkDashboardActivity` (`SIM_SETTINGS` / `MANAGE_ALL_SIM_PROFILES_SETTINGS` fallbacks), **Samsung One UI** opens `SimCardManagerSettings` / `Settings$ConnectionsSettingsActivity`, **OPPO/OnePlus/Realme ColorOS** opens `com.oplus.wirelesssettings.SimAndMobileNetworkActivity`, **Xiaomi HyperOS/MIUI** opens `DualCardSettings` / `MobileNetworkSettings`, and **Pixel/AOSP** opens `Settings$NetworkDashboardActivity`.
+
 ## [1.0.8] - 2026-12-24
 ### Changed
 - **Single Clean Public Release APK (`TetherLens-<tag>.apk`):** Simplified `.github/workflows/android-release.yml` so GitHub Releases attach only the single universal release APK named cleanly `TetherLens-<tag>.apk` plus `SHA256SUMS.txt`, with clear open-source install-safety and code-audit release notes.

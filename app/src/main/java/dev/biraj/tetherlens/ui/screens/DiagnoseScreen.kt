@@ -46,13 +46,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.biraj.tetherlens.TetherLensUiState
-import dev.biraj.tetherlens.core.SettingsNavigator
 import dev.biraj.tetherlens.model.FaultOwner
+import dev.biraj.tetherlens.model.GuideShortcut
 import dev.biraj.tetherlens.ui.components.CenteredScreenHeader
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
 import dev.biraj.tetherlens.ui.components.SpecularStatusPill
@@ -70,9 +69,9 @@ fun DiagnoseScreen(
     onToggleTetherAttempted: () -> Unit,
     onOpenGuides: () -> Unit,
     onOpenBridge: () -> Unit,
+    onLaunchShortcut: (GuideShortcut) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
-    val context = LocalContext.current
     val palette = LocalReflectionPalette.current
     val diag = uiState.diagnostic
     val verdict = diag.verdict
@@ -206,11 +205,7 @@ fun DiagnoseScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Button(
-                        onClick = {
-                            if (!SettingsNavigator.openUsbPreferences(context)) {
-                                onShowMessage("Could not open USB Preferences directly.")
-                            }
-                        },
+                        onClick = { onLaunchShortcut(GuideShortcut.OPEN_USB_PREFS) },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = Color.White
@@ -387,35 +382,23 @@ fun DiagnoseScreen(
                     iconTint = palette.statusInfo,
                     title = "Hotspot & Tethering",
                     subtitle = "Open Android USB tethering switch directly",
-                    onClick = {
-                        if (!SettingsNavigator.openTetheringSettings(context)) {
-                            onShowMessage("Could not open Tethering settings.")
-                        }
-                    }
+                    onClick = { onLaunchShortcut(GuideShortcut.OPEN_TETHER_SETTINGS) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.Tune,
                     iconTint = palette.statusInfo,
                     title = "USB Preferences",
-                    subtitle = "Keep 'Connected device' and select USB tethering",
-                    onClick = {
-                        if (!SettingsNavigator.openUsbPreferences(context)) {
-                            onShowMessage("Could not open USB Preferences.")
-                        }
-                    }
+                    subtitle = "Open or get guided steps for 'Use USB for'",
+                    onClick = { onLaunchShortcut(GuideShortcut.OPEN_USB_PREFS) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.SimCard,
                     iconTint = palette.statusInfo,
                     title = "SIM & Mobile Data",
-                    subtitle = "Ensure cellular data is active for carrier checks",
-                    onClick = {
-                        if (!SettingsNavigator.openMobileDataSettings(context)) {
-                            onShowMessage("Could not open Mobile Data settings.")
-                        }
-                    }
+                    subtitle = "Open OEM mobile network & SIM settings",
+                    onClick = { onLaunchShortcut(GuideShortcut.OPEN_MOBILE_DATA) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
@@ -423,11 +406,7 @@ fun DiagnoseScreen(
                     iconTint = palette.statusInfo,
                     title = "VPN Settings",
                     subtitle = "Check if Always-On VPN is blocking tethered packets",
-                    onClick = {
-                        if (!SettingsNavigator.openVpnSettings(context)) {
-                            onShowMessage("Could not open VPN settings.")
-                        }
-                    }
+                    onClick = { onLaunchShortcut(GuideShortcut.OPEN_VPN_SETTINGS) }
                 )
             }
         }

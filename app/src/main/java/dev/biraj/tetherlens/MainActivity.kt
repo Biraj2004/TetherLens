@@ -1,5 +1,6 @@
 package dev.biraj.tetherlens
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -32,8 +33,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -42,7 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import dev.biraj.tetherlens.core.SettingsNavigator
+import dev.biraj.tetherlens.core.ShortcutLaunchOutcome
+import dev.biraj.tetherlens.model.GuideContent
+import dev.biraj.tetherlens.model.GuideShortcut
 import dev.biraj.tetherlens.ui.components.LightReflectionBackdrop
+import dev.biraj.tetherlens.ui.components.UsbPreferencesHelperSheet
 import dev.biraj.tetherlens.ui.navigation.BridgeRoute
 import dev.biraj.tetherlens.ui.navigation.DiagnoseRoute
 import dev.biraj.tetherlens.ui.navigation.GuidesRoute
@@ -73,11 +81,20 @@ class MainActivity : ComponentActivity() {
                 val scope = rememberCoroutineScope()
                 val palette = LocalReflectionPalette.current
                 val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+                var showUsbHelperSheet by remember { mutableStateOf(false) }
 
                 val showToast: (String) -> Unit = { msg ->
                     scope.launch {
                         snackbarHostState.currentSnackbarData?.dismiss()
                         snackbarHostState.showSnackbar(msg)
+                    }
+                }
+
+                val launchShortcut: (GuideShortcut) -> Unit = { shortcut ->
+                    when (SettingsNavigator.launchShortcut(this@MainActivity, shortcut)) {
+                        ShortcutLaunchOutcome.OPENED_DIRECT -> Unit
+                        ShortcutLaunchOutcome.REQUIRES_USB_NOTIFICATION_GUIDE -> showUsbHelperSheet = true
+                        ShortcutLaunchOutcome.FAILED -> showToast("Could not open ${shortcut.buttonLabel} on this ROM.")
                     }
                 }
 
@@ -172,6 +189,7 @@ class MainActivity : ComponentActivity() {
                                         onToggleTetherAttempted = { viewModel.toggleUserMarkedTetherAttempt() },
                                         onOpenGuides = { topLevelBackStack.addTopLevel(GuidesRoute) },
                                         onOpenBridge = { topLevelBackStack.addTopLevel(BridgeRoute) },
+                                        onLaunchShortcut = launchShortcut,
                                         onShowMessage = showToast
                                     )
                                 }
@@ -181,7 +199,7 @@ class MainActivity : ComponentActivity() {
                                         contentPadding = innerPadding,
                                         onSelectTrack = viewModel::selectTrack,
                                         onSelectBrand = viewModel::selectBrand,
-                                        onShowMessage = showToast
+                                        onLaunchShortcut = launchShortcut
                                     )
                                 }
                                 entry<BridgeRoute> {
@@ -221,6 +239,23 @@ class MainActivity : ComponentActivity() {
                                 )
                             )
                     )
+
+                    if (showUsbHelperSheet) {
+                        UsbPreferencesHelperSheet(
+                            detectedBrandName = GuideContent.detectDefaultBrand(Build.MANUFACTURER).displayName,
+                            onDismiss = { showUsbHelperSheet = false },
+                            onOpenTethering = {
+                                if (!SettingsNavigator.openTetheringSettings(this@MainActivity)) {
+                                    showToast("Could not open Tethering settings.")
+                                }
+                            },
+                            onOpenConnectedDevices = {
+                                if (!SettingsNavigator.openConnectedDevicesFallback(this@MainActivity)) {
+                                    showToast("Could not open Connected Devices.")
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }

@@ -9,6 +9,8 @@
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.android.settings" />
         <package android:name="com.oplus.wirelesssettings" />
+        <package android:name="com.coloros.wirelesssettings" />
+        <package android:name="com.vivo.settings" />
         <package android:name="com.android.phone" />
         <intent>
             <action android:name="android.settings.TETHER_SETTINGS" />
@@ -17,10 +19,22 @@
             <action android:name="android.settings.VIVO_TETHER_SETTINGS" />
         </intent>
         <intent>
+            <action android:name="android.settings.SIM_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.MANAGE_ALL_SIM_PROFILES_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.MOBILE_NETWORK_SETTINGS" />
+        </intent>
+        <intent>
             <action android:name="android.settings.MOBILE_NETWORK_LIST" />
         </intent>
         <intent>
             <action android:name="android.settings.NETWORK_OPERATOR_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.STORAGE_USB_SETTINGS" />
         </intent>
         <intent>
             <action android:name="android.settings.DATA_ROAMING_SETTINGS" />

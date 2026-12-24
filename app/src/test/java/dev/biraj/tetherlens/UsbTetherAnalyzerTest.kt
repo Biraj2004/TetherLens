@@ -117,13 +117,28 @@ class UsbTetherAnalyzerTest {
     }
 
     @Test
-    fun `native OEM mobile data routing prefers native network list over generic data roaming`() {
+    fun `native OEM mobile data routing prefers OEM network hubs over generic data roaming`() {
         val vivoMobileTargets = SettingsNavigator.buildMobileDataTargets(OemBrand.VIVO).map { it.descriptor }
-        assertEquals("android.settings.MOBILE_NETWORK_LIST", vivoMobileTargets.first())
+        assertEquals("com.android.settings/com.android.settings.Settings\$NetworkDashboardActivity", vivoMobileTargets.first())
+        assertTrue(vivoMobileTargets.contains("android.settings.SIM_SETTINGS"))
         assertFalse(vivoMobileTargets.contains("android.settings.DATA_ROAMING_SETTINGS"))
+
+        val samsungMobileTargets = SettingsNavigator.buildMobileDataTargets(OemBrand.SAMSUNG).map { it.descriptor }
+        assertEquals("com.android.settings/com.android.settings.simcardmanager.SimCardManagerSettings", samsungMobileTargets.first())
+        assertTrue(samsungMobileTargets.contains("com.android.settings/com.android.settings.Settings\$ConnectionsSettingsActivity"))
+
+        val oplusMobileTargets = SettingsNavigator.buildMobileDataTargets(OemBrand.OPPO_REALME_ONEPLUS).map { it.descriptor }
+        assertEquals("com.oplus.wirelesssettings/com.oplus.wirelesssettings.SimAndMobileNetworkActivity", oplusMobileTargets.first())
+
+        val xiaomiMobileTargets = SettingsNavigator.buildMobileDataTargets(OemBrand.XIAOMI).map { it.descriptor }
+        assertEquals("com.android.settings/com.android.settings.DualCardSettings", xiaomiMobileTargets.first())
 
         val vivoTetherTargets = SettingsNavigator.buildTetheringTargets(OemBrand.VIVO).map { it.descriptor }
         assertEquals("android.settings.VIVO_TETHER_SETTINGS", vivoTetherTargets.first())
+
+        val usbDirectTargets = SettingsNavigator.buildUsbPreferencesTargets().map { it.descriptor }
+        assertEquals("com.android.settings/com.android.settings.Settings\$UsbDetailsActivity", usbDirectTargets.first())
+        assertFalse(usbDirectTargets.contains("android.settings.SETTINGS"))
     }
 
     @Test
