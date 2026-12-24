@@ -1,4 +1,14 @@
 (() => {
+  // Smooth scroll-to-top when clicking brand icon/logo
+  const brandTopLink = document.getElementById('brandTopLink');
+  brandTopLink?.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  });
+
   // Animated Mobile Glass Drawer & Hamburger-to-X morph
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileNav = document.getElementById('mobileNav');
@@ -59,7 +69,7 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
     );
     revealNodes.forEach((node) => observer.observe(node));
   } else {
@@ -93,7 +103,7 @@
 
     simCardBody.innerHTML = isFixed
       ? `
-        <div class="rounded-2xl border border-emerald-700/15 bg-emerald-50/70 p-4">
+        <div class="rounded-2xl border border-emerald-700/15 bg-emerald-50/75 p-4">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold text-emerald-800">Link Healthy</span>
             <span class="font-mono text-xs font-medium text-emerald-700 tabular-nums">PID_600B | RNDIS</span>
@@ -121,7 +131,7 @@
         </div>
       `
       : `
-        <div class="rounded-2xl border border-amber-700/15 bg-amber-50/75 p-4">
+        <div class="rounded-2xl border border-amber-700/15 bg-amber-50/80 p-4">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold text-amber-800">Phone OS / Carrier Stall</span>
             <span class="font-mono text-xs font-medium text-amber-800 tabular-nums">PID_6012 | MTP</span>
@@ -164,7 +174,7 @@
       steps: [
         'Enable Mobile Data first, unplug the USB cable, unlock the phone, and reconnect without tapping File Transfer.',
         'Open USB Preferences and tap USB tethering under Use USB for (keep USB controlled by on Connected device).',
-        'If the switch still refuses to flip, install TetherLens with optional Shizuku (no root) to request RNDIS directly.'
+        'If the switch still refuses to flip, use TetherLens + optional Shizuku (no root) or run Win_Fix_And_Enable_USB_Tethering.bat --adb.'
       ]
     },
     role: {
@@ -186,7 +196,7 @@
       steps: [
         'Open Device Manager (devmgmt.msc), right-click CDC NCM or Unknown Device, and select Update driver.',
         'Choose Browse my computer, then Let me pick from a list, then Network adapters, then Microsoft.',
-        'Select UsbNcm Host Device (or run Win_Fix_And_Enable_USB_Tethering.bat).'
+        'Select UsbNcm Host Device (or run Win_Fix_And_Enable_USB_Tethering.bat --auto).'
       ]
     },
     nointernet: {
@@ -212,19 +222,19 @@
     symptomButtons.forEach((btn) => {
       const active = btn.getAttribute('data-symptom') === key;
       btn.className = active
-        ? 'symptom-btn rounded-2xl border border-accent bg-blue-50/60 p-4 text-left transition-colors'
-        : 'symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-colors hover:bg-tray';
+        ? 'symptom-btn rounded-2xl border border-accent bg-blue-50/70 p-4 text-left shadow-xs transition-[background-color,border-color,box-shadow] duration-150'
+        : 'symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-[background-color,border-color,box-shadow] duration-150 hover:border-blue-300 hover:bg-white';
     });
 
     symptomResult.innerHTML = `
       <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${data.badgeClass}">${data.badge}</span>
       <h3 class="mt-3.5 text-lg font-semibold tracking-tight text-ink sm:text-xl">${data.title}</h3>
-      <p class="mt-2 text-sm leading-relaxed text-ink-secondary">${data.body}</p>
+      <p class="mt-2 text-sm leading-relaxed text-ink-secondary [overflow-wrap:anywhere]">${data.body}</p>
       <ol class="mt-5 space-y-3 border-t border-slate-900/[0.06] pt-4 text-sm text-ink">
         ${data.steps
           .map(
             (s, idx) =>
-              `<li class="flex items-start gap-3"><span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-mono text-[11px] font-medium text-ink ring-1 ring-slate-900/10">${idx + 1}</span><span class="text-ink-secondary">${s}</span></li>`
+              `<li class="flex min-w-0 items-start gap-3"><span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-mono text-[11px] font-medium text-ink ring-1 ring-slate-900/10">${idx + 1}</span><span class="min-w-0 flex-1 text-ink-secondary [overflow-wrap:anywhere]">${s}</span></li>`
           )
           .join('')}
       </ol>
@@ -242,7 +252,7 @@
       { n: '01', t: 'Unlock Phone and Enable Mobile Data', d: 'OriginOS and Funtouch OS verify carrier entitlement before enabling RNDIS. Make sure SIM data is active.' },
       { n: '02', t: 'Ignore the File Transfer Popup', d: 'Unplug and replug the USB cable while unlocked. Tapping File Transfer locks Vivo onto MTP plus virtual CD-ROM (PID_6012).' },
       { n: '03', t: 'Keep Connected Device Selected', d: 'In USB Preferences, keep host control on Connected device and select USB tethering under Use USB for.' },
-      { n: '04', t: 'Optional Shizuku Fallback', d: 'If Android 16 carrier configuration still ignores the toggle, pair optional Shizuku (no root) inside TetherLens for 1-tap RNDIS.' }
+      { n: '04', t: 'Optional Shizuku or ADB Helper', d: 'If Android 16 carrier configuration still ignores the toggle, pair optional Shizuku inside TetherLens or run the Windows --adb assistant.' }
     ],
     android: [
       { n: '01', t: 'Turn Off Conflicting Hotspots', d: 'Disable Wi-Fi Hotspot or Wi-Fi Direct first on One UI, ColorOS, or HyperOS so the tether interface can initialize cleanly.' },
@@ -277,11 +287,11 @@
         (item) => `
       <div class="bezel-outer-sm">
         <div class="bezel-inner-sm h-full p-5">
-          <div class="flex items-start gap-3.5">
+          <div class="flex min-w-0 items-start gap-3.5">
             <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-900/10 bg-paper font-mono text-[11px] font-medium text-ink">${item.n}</span>
-            <div>
+            <div class="min-w-0 flex-1">
               <h3 class="text-base font-semibold text-ink">${item.t}</h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">${item.d}</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary [overflow-wrap:anywhere]">${item.d}</p>
             </div>
           </div>
         </div>
@@ -295,19 +305,24 @@
   });
   renderGuide('vivo');
 
-  // Windows CLI Copy Feedback
-  const copyCmdBtn = document.getElementById('copyCmdBtn');
-  const winCmdText = document.getElementById('winCmdText');
-  copyCmdBtn?.addEventListener('click', async () => {
-    if (!winCmdText) return;
-    try {
-      await navigator.clipboard.writeText(winCmdText.textContent.trim());
-      copyCmdBtn.textContent = 'Copied';
-      setTimeout(() => {
-        copyCmdBtn.textContent = 'Copy';
-      }, 1800);
-    } catch {
-      copyCmdBtn.textContent = 'Select manually';
-    }
-  });
+  // Clipboard helpers for both Windows CLI commands
+  function bindCopy(btnId, textId) {
+    const btn = document.getElementById(btnId);
+    const target = document.getElementById(textId);
+    btn?.addEventListener('click', async () => {
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target.textContent.trim());
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 1800);
+      } catch {
+        btn.textContent = 'Select';
+      }
+    });
+  }
+
+  bindCopy('copyCmdBtn', 'winCmdText');
+  bindCopy('copyAdbCmdBtn', 'winAdbCmdText');
 })();

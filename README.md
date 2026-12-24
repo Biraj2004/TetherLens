@@ -75,13 +75,18 @@ TetherLens is **provably offline by manifest**:
 
 ---
 
-## Windows Companion Script
+## Windows + Optional ADB Companion Script
 
-Pair TetherLens with [`companion-windows/Win_Fix_And_Enable_USB_Tethering.bat`](./companion-windows/Win_Fix_And_Enable_USB_Tethering.bat) on Windows 10/11 to automatically:
-- Start required PnP and DHCP services (`PlugPlay`, `DeviceInstall`, `DsmSvc`, `Dhcp`, `NlaSvc`, `nsi`)
-- Disable USB Selective Suspend on AC and DC power plans
-- Clean stale `VID_0000` descriptor failures and rescan USB hubs
-- Bind inbox RNDIS / `UsbNcm` drivers, renew DHCP, and ping the phone gateway
+Pair TetherLens with [`companion-windows/Win_Fix_And_Enable_USB_Tethering.bat`](./companion-windows/Win_Fix_And_Enable_USB_Tethering.bat) ([Companion Docs](./companion-windows/README.md)) on Windows 10/11:
+- **Rule-Based Windows Mode (`--auto`, no Developer Options or ADB needed):** Starts `PlugPlay`, `DeviceInstall`, `DsmSvc`, `Dhcp`, `NlaSvc`, and `nsi`; disables USB Selective Suspend on AC and DC plans; cleans stale `VID_0000` nodes; rescans USB hubs; binds inbox RNDIS / `UsbNcm` drivers; and renews DHCP.
+- **Optional Interactive ADB Mode (`--adb` or Menu Option `[2]`):** When an OEM phone UI ignores tethering, authorize USB Debugging, inspect live device/USB mode read-only, and choose interactively (`[A]` RNDIS, `[B]` CDC-NCM, `[C]` Inspect Only, `[D]` Restore MTP). Uses runtime-only `svc usb setFunctions` switches (zero firmware/NVRAM edits; unplugging or rebooting resets everything).
+
+---
+
+## Play Store & F-Droid Readiness
+
+- Compiles cleanly to both signed APK and Play Store Android App Bundle (`./gradlew bundleRelease`, `targetSdk 36`).
+- Audited against Google Play Data Safety & privacy requirements in [`PLAY_STORE_CHECKLIST.md`](./PLAY_STORE_CHECKLIST.md).
 
 ---
 

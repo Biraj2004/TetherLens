@@ -29,6 +29,7 @@ if /i "%~1"=="-s" goto :LAUNCH_PS
 if /i "%~1"=="--help" goto :LAUNCH_PS
 if /i "%~1"=="-h" goto :LAUNCH_PS
 if /i "%~1"=="/?" goto :LAUNCH_PS
+if /i "%~1"=="--adb" goto :LAUNCH_PS
 
 :: Skip confirmation prompt if already re-launched with --confirmed after UAC elevation
 if /i "%~1"=="--confirmed" goto :CHECK_ELEVATION
@@ -537,32 +538,91 @@ function Restart-PhoneUsbNode {
 }
 
 # -----------------------------------------------------------------------------
-# Optional Fallback: ADB-Assisted USB Mode Switch (Only when Phone Refuses UI Toggle)
+# Optional Fallback: Safe Interactive ADB-Assisted USB Inspection & Mode Switch
+# (Only runs when phone already has USB Debugging authorized; never alters firmware/NVRAM)
 # -----------------------------------------------------------------------------
 function Invoke-AdbUsbTetherSwitch {
-    Write-Host ' [OPTIONAL] Checking if an ADB-authorized phone is attached as fallback...' -ForegroundColor Cyan
+    param([switch]$Interactive)
+
+    Write-Host ' [OPTIONAL] Checking for an ADB-authorized phone (USB Debugging)...' -ForegroundColor Cyan
+    Write-Host '   [SAFETY] Read-only inspection + volatile runtime USB gadget switch only (zero firmware writes; unplug/reboot resets cleanly).' -ForegroundColor DarkGray
+
     $adb = Find-AdbPath
     if (-not $adb) {
-        Write-Host '   [SKIP]    adb.exe not installed; skipping optional ADB fallback.' -ForegroundColor DarkGray
+        Write-Host '   [SKIP]    adb.exe not found on PATH or standard SDK folders; skipping optional ADB mode.' -ForegroundColor DarkGray
+        Write-Host '   [TIP]     Windows rules work without ADB. To install ADB safely: winget install Google.PlatformTools' -ForegroundColor DarkGray
         $script:grandSkipped++
         return $false
     }
 
     try {
-        $out = (& $adb devices 2>&1 | Out-String)
-        $lines = @($out -split "`r?`n" | Where-Object { $_ -match '\S+\s+device$' })
+        $out = (& $adb devices -l 2>&1 | Out-String)
+        $lines = @($out -split "`r?`n" | Where-Object { $_ -match '\S+\s+device\b' })
         if ($lines.Count -eq 0) {
             if ($out -match 'unauthorized') {
-                Write-Host '   [WARNING] Phone detected by ADB as UNAUTHORIZED. Unlock phone & tap Allow USB debugging.' -ForegroundColor Yellow
+                Write-Host '   [WARNING] Phone detected as UNAUTHORIZED. Check your phone screen and tap "Allow USB debugging".' -ForegroundColor Yellow
             } else {
-                Write-Host '   [SKIP]    No ADB-enabled phone detected (not required unless phone UI ignores USB tethering).' -ForegroundColor DarkGray
+                Write-Host '   [SKIP]    No ADB-authorized phone detected (optional: only needed if OEM UI ignores USB tethering).' -ForegroundColor DarkGray
             }
             $script:grandSkipped++
             return $false
         }
 
+        $model = (& $adb shell getprop ro.product.model 2>&1 | Out-String).Trim()
+        $brand = (& $adb shell getprop ro.product.manufacturer 2>&1 | Out-String).Trim()
+        $rel   = (& $adb shell getprop ro.build.version.release 2>&1 | Out-String).Trim()
         $curFn = (& $adb shell svc usb getFunctions 2>&1 | Out-String).Trim()
-        Write-Host "   [INFO]    ADB connected! Current phone USB function: $(if ($curFn) { $curFn } else { 'charging (none)' })" -ForegroundColor White
+        $fnLabel = if ($curFn) { $curFn } else { 'charging (none)' }
+
+        Write-Host "   [DEVICE]  $brand $model (Android $rel)" -ForegroundColor White
+        Write-Host "   [STATE]   Current phone USB gadget function: $fnLabel" -ForegroundColor White
+
+        if ($Interactive) {
+            Write-Host ''
+            Write-Host '   ADB ASSISTANT OPTIONS (Zero persistence; reverts cleanly on unplug or reboot):' -ForegroundColor Yellow
+            Write-Host '     [A] Request USB Tethering (RNDIS, with CDC-NCM fallback) [Default]' -ForegroundColor White
+            Write-Host '     [B] Request CDC-NCM directly (modern Windows 11 / 10 UsbNcm)' -ForegroundColor White
+            Write-Host '     [C] Inspect Only (check carrier entitlement & USB config, change nothing)' -ForegroundColor White
+            Write-Host '     [D] Restore safe MTP / Charging USB function' -ForegroundColor White
+            Write-Host '     [Q] Cancel and return' -ForegroundColor Gray
+            $adbChoice = (Read-Host -Prompt '   Choose ADB action (A/B/C/D/Q, Enter=A)').Trim().ToUpper()
+            if ([string]::IsNullOrWhiteSpace($adbChoice)) { $adbChoice = 'A' }
+
+            switch ($adbChoice) {
+                'Q' {
+                    Write-Host '   [CANCELLED] No ADB command was sent.' -ForegroundColor DarkGray
+                    $script:grandSkipped++
+                    return $false
+                }
+                'C' {
+                    $ent = (& $adb shell dumpsys connectivity 2>&1 | Select-String -Pattern 'isCarrierConfig|provisioningApp|Tether' | Select-Object -First 8 | Out-String).Trim()
+                    $usbCfg = (& $adb shell getprop sys.usb.config 2>&1 | Out-String).Trim()
+                    Write-Host "   [INFO]    sys.usb.config = $usbCfg" -ForegroundColor White
+                    if ($ent) {
+                        Write-Host '   [INFO]    Connectivity Tethering State (read-only):' -ForegroundColor Cyan
+                        $ent -split "`r?`n" | ForEach-Object { Write-Host "             $($_)" -ForegroundColor DarkGray }
+                    }
+                    $script:grandSkipped++
+                    return $true
+                }
+                'D' {
+                    Write-Host '   [INFO]    Restoring default MTP USB function...' -ForegroundColor Cyan
+                    & $adb shell svc usb setFunctions mtp 2>&1 | Out-Null
+                    $script:grandFixed++
+                    return $true
+                }
+                'B' {
+                    Write-Host '   [INFO]    Requesting CDC-NCM USB function...' -ForegroundColor Cyan
+                    & $adb shell svc usb setFunctions ncm 2>&1 | Out-Null
+                    Start-Sleep -Seconds 3
+                    pnputil /scan-devices | Out-Null
+                    Start-Sleep -Seconds 2
+                    Repair-TetheringDriversAndAdapters
+                    $script:grandFixed++
+                    return $true
+                }
+            }
+        }
 
         if ($curFn -match 'rndis|ncm') {
             Write-Host '   [SKIP]    Phone already reports tethering USB function.' -ForegroundColor DarkGray
@@ -586,6 +646,7 @@ function Invoke-AdbUsbTetherSwitch {
         }
 
         Repair-TetheringDriversAndAdapters
+        $script:grandFixed++
         return $true
     } catch {
         Write-Host "   [ERROR]   ADB mode switch failed: $_" -ForegroundColor Red
@@ -689,10 +750,18 @@ switch -Regex ($cliArg) {
         Render-Dashboard
         exit 0
     }
+    '^(--adb)$' {
+        Render-Dashboard
+        Invoke-AdbUsbTetherSwitch -Interactive | Out-Null
+        Write-Host $dividerLight -ForegroundColor Gray
+        Write-Host "[SUMMARY] Fixed: $script:grandFixed | Skipped: $script:grandSkipped | Errors: $script:grandErrors" -ForegroundColor Green
+        exit 0
+    }
     '^(--help|-h|\/\?)$' {
         Write-Host ' Usage: Win_Fix_And_Enable_USB_Tethering.bat [option]' -ForegroundColor Cyan
         Write-Host '   --status, -s   : Show read-only USB & tethering diagnostic dashboard' -ForegroundColor White
         Write-Host '   --auto, -y     : Run rule-based Windows repair + live watch non-interactively' -ForegroundColor White
+        Write-Host '   --adb          : Run interactive ADB inspection & non-destructive USB switch' -ForegroundColor White
         Write-Host '   --help, -h     : Show this help message' -ForegroundColor White
         exit 0
     }
@@ -722,7 +791,7 @@ while ($running) {
     $choice = (Read-Host -Prompt 'Enter your choice (1-7)').Trim()
     switch ($choice) {
         '1' { Invoke-FullAutoFix }
-        '2' { Invoke-AdbUsbTetherSwitch | Out-Null }
+        '2' { Invoke-AdbUsbTetherSwitch -Interactive | Out-Null }
         '3' { Repair-UsbStackAndRescan; Repair-TetheringDriversAndAdapters }
         '4' {
             $cur = Get-UsbSelectiveSuspendState

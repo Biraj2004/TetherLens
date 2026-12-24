@@ -3,26 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TetherLens | USB Tethering Diagnostics &amp; Recovery for Android</title>
-  <meta name="description" content="Pinpoint why Android USB tethering silently stalls between your phone and Windows or macOS laptop. Live USB_STATE telemetry, OEM guides, and optional non-root Shizuku recovery with zero telemetry." />
-  <meta name="keywords" content="Android USB tethering not working, RNDIS driver, CDC-NCM Windows 10, OriginOS USB tethering, Vivo USB tethering fix, Shizuku USB tethering, TetherLens" />
+  <title>TetherLens | Fix Android USB Tethering Failures Offline</title>
+  <meta name="description" content="Diagnose why Android USB tethering silently stalls between your phone and Windows/macOS laptop. Live USB_STATE inspector, OEM checklists, optional Shizuku &amp; safe Windows .bat companion." />
+  <meta name="keywords" content="Android USB tethering not working, USB tethering detected nothing, Vivo USB tethering fix, OriginOS tethering bug, RNDIS driver Windows 10, CDC-NCM UsbNcm Host Device, Shizuku USB tethering, TetherLens" />
   <meta name="author" content="Biraj Sarkar (@Biraj2004)" />
-  <meta name="theme-color" content="#F4F7FB" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#F3F6FB" />
   <link rel="canonical" href="https://biraj2004.github.io/TetherLens/" />
+  <link rel="alternate" hreflang="en" href="https://biraj2004.github.io/TetherLens/" />
+  <link rel="alternate" hreflang="x-default" href="https://biraj2004.github.io/TetherLens/" />
 
-  <meta property="og:title" content="TetherLens | Fix Silent Android USB Tethering Failures" />
-  <meta property="og:description" content="100% offline Android app (no INTERNET permission, no root) paired with a Windows companion script to diagnose RNDIS, CDC-NCM, and carrier-entitlement stalls." />
+  <meta property="og:title" content="TetherLens | Fix Android USB Tethering Failures Offline" />
+  <meta property="og:description" content="100% offline Android app (zero INTERNET permission, no root) paired with a safe Windows &amp; optional ADB companion script to fix RNDIS, CDC-NCM, and carrier-entitlement stalls." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://biraj2004.github.io/TetherLens/" />
   <meta property="og:site_name" content="TetherLens" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://biraj2004.github.io/TetherLens/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="TetherLens USB Tethering Diagnostics &amp; Recovery" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="TetherLens | Fix Silent Android USB Tethering Failures" />
-  <meta name="twitter:description" content="Live Android USB_STATE diagnostics, OEM checklists, and optional non-root Shizuku fallback with zero telemetry." />
+  <meta name="twitter:title" content="TetherLens | Fix Android USB Tethering Failures Offline" />
+  <meta name="twitter:description" content="Live Android USB_STATE diagnostics, OEM checklists, and safe Windows + optional ADB companion scripts with zero telemetry." />
   <meta name="twitter:image" content="https://biraj2004.github.io/TetherLens/og-image.png" />
 
   <link rel="icon" href="./favicon.ico" sizes="32x32" />
@@ -40,50 +44,156 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "TetherLens",
-    "operatingSystem": "Android 8.0+",
-    "applicationCategory": "UtilitiesApplication",
-    "softwareVersion": "1.0.1",
-    "license": "https://www.apache.org/licenses/LICENSE-2.0",
-    "url": "https://biraj2004.github.io/TetherLens/",
-    "downloadUrl": "https://github.com/Biraj2004/TetherLens/releases/latest",
-    "description": "Offline Android USB tethering diagnostics, OEM troubleshooting guides, and optional non-root Shizuku RNDIS/NCM recovery.",
-    "author": {
-      "@type": "Person",
-      "name": "Biraj Sarkar",
-      "alternateName": "Biraj2004",
-      "url": "https://github.com/Biraj2004"
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "TetherLens",
+        "url": "https://biraj2004.github.io/TetherLens/",
+        "description": "Offline Android USB tethering diagnostics, OEM troubleshooting checklists, and rule-based Windows + optional ADB recovery scripts."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "TetherLens",
+        "operatingSystem": "Android 8.0+",
+        "applicationCategory": "UtilitiesApplication",
+        "softwareVersion": "1.0.2",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "url": "https://biraj2004.github.io/TetherLens/",
+        "downloadUrl": "https://github.com/Biraj2004/TetherLens/releases/latest",
+        "featureList": [
+          "Live Android USB_STATE and kernel rndis0/usb0 network interface diagnostics",
+          "6-scenario root-cause verdict engine separating phone OS, USB cable, VPN, and laptop drivers",
+          "OEM-aware system Settings shortcuts and checkable checklists",
+          "Optional non-root Shizuku allow-listed RNDIS/CDC-NCM fallback",
+          "Windows 10/11 rule-based companion script with optional interactive ADB mode"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Biraj Sarkar",
+          "alternateName": "Biraj2004",
+          "url": "https://github.com/Biraj2004"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to diagnose and fix Android USB tethering when your laptop sees nothing",
+        "description": "Separate phone OS stalls from USB cables, VPN locks, and Windows RNDIS/CDC-NCM drivers without rooting your phone.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Check live USB_STATE on your phone",
+            "text": "Open TetherLens and verify whether USB Physical reads Configured and Gadget Mode shows rndis=true or ncm=true instead of mtp."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Keep USB controlled by on Connected device",
+            "text": "In Android USB Preferences, keep USB controlled by on Connected device and select USB tethering under Use USB for."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Run the rule-based Windows companion script",
+            "text": "Run Win_Fix_And_Enable_USB_Tethering.bat to start PlugPlay, DeviceInstall, DsmSvc, and Dhcp, disable USB Selective Suspend, and bind RNDIS or UsbNcm drivers."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Use optional Shizuku or interactive ADB mode if OEM UI stalls",
+            "text": "If an OEM ROM leaves the USB chip on MTP despite tapping USB tethering, trigger volatile rndis or ncm via optional Shizuku inside TetherLens or Win_Fix_And_Enable_USB_Tethering.bat --adb."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why did I tap USB tethering on Android, yet Windows shows no network adapter?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On several Android 14 to 16 OEM builds (such as OriginOS, Funtouch OS, or HyperOS), carrier entitlement checks can stall while leaving sys.usb.config on MTP or charging. Because the phone never switches to RNDIS or CDC-NCM descriptors, Windows never detects a network adapter."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does Android say 'Could not switch' under USB controlled by?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tapping 'This device' asks your phone to become a USB OTG host and turn your laptop port into a peripheral, which PC USB ports reject. Always keep 'USB controlled by' on 'Connected device' and select USB tethering under 'Use USB for'."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can TetherLens or the Windows ADB companion script damage or brick my phone or travel laptop?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. TetherLens omits INTERNET permission and only reads local broadcasts and interfaces. Both optional Shizuku and Win_Fix_And_Enable_USB_Tethering.bat --adb only invoke volatile runtime 'svc usb setFunctions' switches, never touch firmware, partitions, bootloaders, or NVRAM, and reset automatically when you unplug or reboot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need Developer Options, ADB, or Root to use TetherLens?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Core diagnostics, Settings shortcuts, checkable OEM guides, and Windows rule-based repair work without Developer Options, ADB, or Root. Shizuku and '--adb' mode are strictly optional fallbacks when your phone's Settings switch ignores taps."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I fix a yellow warning icon for CDC NCM or Unknown Device on Windows 10?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Windows 10 Build 19045 leaves generic USB\\Class_02&SubClass_0d&Prot_00 unmatched in usbncm.inf. Use Device Manager -> Update driver -> Let me pick -> Network adapters -> Microsoft -> UsbNcm Host Device, or run Win_Fix_And_Enable_USB_Tethering.bat."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is TetherLens safe for Google Play Store and F-Droid privacy standards?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. TetherLens intentionally omits android.permission.INTERNET, disables cloud backups (allowBackup=false), contains zero tracking or ad SDKs, and scrubs serial numbers and MAC addresses from exported diagnostic reports."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will a VPN kill-switch or hotel/travel Wi-Fi portal break USB tethering?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Desktop VPN Network Lock features or Android Always-On VPN block-without-VPN settings can silently drop DHCP or traffic on new USB subnets. Pausing the VPN briefly restores routing."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
 </head>
-<body class="min-h-[100dvh] bg-paper text-ink selection:bg-blue-100 selection:text-blue-900">
+<body class="min-h-[100dvh] text-ink selection:bg-blue-100 selection:text-blue-900">
+  <div id="top" class="h-px w-full" aria-hidden="true"></div>
 
   <!-- Detached Floating Glass Header -->
   <div class="sticky top-4 z-40 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <header class="floating-chrome flex items-center justify-between rounded-full px-3.5 py-2 sm:px-5">
-      <a href="#top" class="flex items-center gap-2.5 text-ink no-underline">
+      <a id="brandTopLink" href="#top" aria-label="Scroll to top of TetherLens" class="flex shrink-0 items-center gap-2.5 text-ink no-underline transition-opacity hover:opacity-80">
         <img src="./android-chrome-192x192.png" alt="TetherLens icon" width="34" height="34" class="h-8 w-8 rounded-xl sm:h-9 sm:w-9" />
-        <span class="text-sm font-semibold tracking-tight sm:text-base">TetherLens</span>
-        <span class="hidden rounded-full border border-slate-900/[0.08] bg-white/80 px-2 py-0.5 font-mono text-[11px] font-medium text-ink-muted sm:inline-block">v1.0.1</span>
+        <span class="whitespace-nowrap text-sm font-semibold tracking-tight sm:text-base">TetherLens</span>
+        <span class="hidden rounded-full border border-slate-900/[0.08] bg-white/90 px-2 py-0.5 font-mono text-[11px] font-medium text-ink-muted lg:inline-block">v1.0.2</span>
       </a>
 
       <nav aria-label="Primary Navigation" class="hidden items-center gap-0.5 text-[13px] font-medium text-ink-secondary md:flex lg:gap-1 lg:text-sm">
-        <a href="#problem" class="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 transition-colors hover:bg-slate-900/[0.04] hover:text-ink lg:px-3.5">Fault Layers</a>
-        <a href="#troubleshooter" class="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 transition-colors hover:bg-slate-900/[0.04] hover:text-ink lg:px-3.5">Troubleshooter</a>
-        <a href="#guides" class="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 transition-colors hover:bg-slate-900/[0.04] hover:text-ink lg:px-3.5">Guides</a>
-        <a href="#privacy" class="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 transition-colors hover:bg-slate-900/[0.04] hover:text-ink lg:px-3.5">Privacy</a>
+        <a href="#problem" class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors hover:bg-slate-900/[0.05] hover:text-ink lg:px-3.5">Faults</a>
+        <a href="#troubleshooter" class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors hover:bg-slate-900/[0.05] hover:text-ink lg:px-3.5">Troubleshooter</a>
+        <a href="#guides" class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors hover:bg-slate-900/[0.05] hover:text-ink lg:px-3.5">Guides</a>
+        <a href="#security" class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors hover:bg-slate-900/[0.05] hover:text-ink lg:px-3.5">Safety</a>
+        <a href="#faq" class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 transition-colors hover:bg-slate-900/[0.05] hover:text-ink lg:px-3.5">FAQ</a>
       </nav>
 
       <div class="flex shrink-0 items-center gap-2">
         <a href="#downloads" class="btn-pill hidden shrink-0 whitespace-nowrap sm:inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-medium text-white hover:bg-slate-800">
-          Get APK
+          Get APK &amp; Script
           <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 5v11" />
             <path d="M7 11l5 5 5-5" />
@@ -97,7 +207,7 @@
           aria-expanded="false"
           aria-controls="mobileNav"
           aria-label="Toggle navigation menu"
-          class="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-900/10 bg-white/90 text-ink transition-colors hover:bg-white md:hidden"
+          class="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-900/10 bg-white/95 text-ink transition-colors hover:bg-white md:hidden"
         >
           <span class="sr-only">Menu</span>
           <span id="burgerTop" class="absolute h-[1.5px] w-4 -translate-y-[4px] rounded-full bg-current transition-transform duration-200 ease-out"></span>
@@ -114,7 +224,8 @@
       <a href="#problem" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 hover:bg-white">Fault Layers</a>
       <a href="#troubleshooter" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 delay-75 hover:bg-white">Troubleshooter</a>
       <a href="#guides" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 delay-100 hover:bg-white">Device Checklists</a>
-      <a href="#privacy" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 delay-150 hover:bg-white">Privacy &amp; Shizuku</a>
+      <a href="#security" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 delay-150 hover:bg-white">Trust, Privacy &amp; ADB</a>
+      <a href="#faq" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 delay-150 hover:bg-white">FAQ</a>
       <a href="#downloads" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-accent opacity-0 transition-[transform,opacity,background-color] duration-300 delay-200 hover:bg-white">Download APK &amp; Script</a>
     </nav>
     <div class="border-t border-slate-900/10 pt-5 flex flex-wrap items-center justify-between gap-4 text-xs text-ink-muted">
@@ -127,12 +238,12 @@
     </div>
   </div>
 
-  <main id="top">
+  <main>
     <!-- Hero: Editorial Split + Machined Wire Console -->
-    <section class="mx-auto flex min-h-[calc(100dvh-5.5rem)] max-w-6xl items-center px-4 pb-16 pt-10 sm:px-6 lg:px-8 lg:pb-24 lg:pt-14">
+    <section class="mx-auto flex min-h-[calc(100dvh-5.5rem)] max-w-6xl items-center px-4 pb-16 pt-10 sm:px-6 lg:px-8 lg:pb-20 lg:pt-12">
       <div class="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <div class="lg:col-span-6 xl:col-span-7">
-          <div class="inline-flex items-center gap-2 rounded-full border border-slate-900/[0.08] bg-white px-3 py-1 text-xs font-medium text-ink-secondary">
+          <div class="inline-flex items-center gap-2 rounded-full border border-slate-900/[0.09] bg-white px-3.5 py-1 text-xs font-medium text-ink-secondary shadow-xs">
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
             <span>100% Offline | No INTERNET Permission | No Root</span>
           </div>
@@ -144,7 +255,7 @@
           <p class="mt-5 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
             When Android carrier checks or OEM USB controllers leave your phone on
             <code class="whitespace-nowrap rounded-md border border-slate-900/10 bg-white px-1.5 py-0.5 font-mono text-xs text-ink sm:text-sm">MTP / Charging</code>,
-            Windows never receives a network interface. TetherLens inspects live wire state and pinpoints whether the stall is on your phone, cable, VPN, or PC driver.
+            Windows never receives a network interface. TetherLens inspects live wire state and isolates whether the block is on your phone, cable, VPN, or PC driver.
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-3.5">
@@ -163,18 +274,35 @@
                class="btn-pill inline-flex items-center gap-2 rounded-full border border-slate-900/12 bg-white px-5 py-3 text-sm font-medium text-ink hover:bg-tray">
               Run Troubleshooter
             </a>
-          </div>
 
-          <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-ink-muted">
-            <a href="https://github.com/Biraj2004/TetherLens" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-ink-secondary transition-colors hover:text-ink">
-              <span>Source on GitHub</span>
+            <a href="#downloads"
+               class="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:text-accent">
+              <span>Windows + ADB Companion</span>
               <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17L17 7" />
-                <path d="M8 7h9v9" />
+                <path d="M5 12h14" />
+                <path d="M13 6l6 6-6 6" />
               </svg>
             </a>
-            <span class="font-mono">Android 8.0 to 16</span>
-            <span class="font-mono">Apache-2.0</span>
+          </div>
+
+          <!-- Real Verifiable Engineering Metrics -->
+          <div class="mt-9 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-2xl border border-slate-900/[0.07] bg-white/85 px-3.5 py-3 shadow-xs">
+              <div class="font-mono text-lg font-semibold text-ink tabular-nums">4 Layers</div>
+              <div class="mt-0.5 text-[11px] font-medium text-ink-muted">Fault isolation</div>
+            </div>
+            <div class="rounded-2xl border border-slate-900/[0.07] bg-white/85 px-3.5 py-3 shadow-xs">
+              <div class="font-mono text-lg font-semibold text-ink tabular-nums">0</div>
+              <div class="mt-0.5 text-[11px] font-medium text-ink-muted">Network perms</div>
+            </div>
+            <div class="rounded-2xl border border-slate-900/[0.07] bg-white/85 px-3.5 py-3 shadow-xs">
+              <div class="font-mono text-lg font-semibold text-ink tabular-nums">1.69 MB</div>
+              <div class="mt-0.5 text-[11px] font-medium text-ink-muted">Release APK</div>
+            </div>
+            <div class="rounded-2xl border border-slate-900/[0.07] bg-white/85 px-3.5 py-3 shadow-xs">
+              <div class="font-mono text-lg font-semibold text-ink tabular-nums">Apache-2.0</div>
+              <div class="mt-0.5 text-[11px] font-medium text-ink-muted">Auditable source</div>
+            </div>
           </div>
         </div>
 
@@ -193,7 +321,7 @@
                 </div>
               </div>
 
-              <div id="simCardBody" class="mt-4 min-h-[248px] space-y-3">
+              <div id="simCardBody" class="mt-4 min-h-[252px] space-y-3">
                 <!-- Populated by assets/app.js with zero height shift -->
               </div>
             </div>
@@ -203,15 +331,15 @@
     </section>
 
     <!-- Asymmetric Fault Ledger Section -->
-    <section id="problem" class="scroll-mt-24 border-t border-slate-900/[0.06] py-20 lg:py-28">
+    <section id="problem" class="scroll-mt-28 border-t border-slate-900/[0.06] py-20 lg:py-28">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="reveal-on-scroll max-w-2xl">
-          <span class="inline-flex items-center rounded-full border border-slate-900/10 bg-white px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-secondary">Root-Cause Engineering</span>
+          <span class="inline-flex items-center rounded-full border border-slate-900/10 bg-white px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-secondary shadow-xs">Root-Cause Engineering</span>
           <h2 class="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Why reinstalling Windows drivers rarely fixes it
           </h2>
           <p class="mt-3 text-base leading-relaxed text-ink-secondary">
-            USB tethering is a two-sided hardware negotiation. When the phone never leaves MTP or Charging mode, no laptop driver exists to bind.
+            USB tethering is a two-sided hardware handshake. When the phone never leaves MTP or Charging mode, no laptop driver exists to bind.
           </p>
         </div>
 
@@ -232,20 +360,20 @@
                   Carrier entitlement hangs while sys.usb.config stays in MTP
                 </h3>
                 <p class="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-base">
-                  On several Android 14 to 16 OEM builds (OriginOS, Funtouch OS, HyperOS), tapping USB tethering logs <code class="rounded bg-tray px-1.5 py-0.5 font-mono text-xs text-ink">startTethering</code> with <code class="rounded bg-tray px-1.5 py-0.5 font-mono text-xs text-ink">provisioningApp=[]</code> and silently drops the switch. The cable and laptop are healthy; the phone never exposed RNDIS or NCM.
+                  On Android 14 to 16 OEM builds (OriginOS, Funtouch OS, HyperOS), tapping USB tethering logs <code class="rounded bg-tray px-1.5 py-0.5 font-mono text-xs text-ink">startTethering</code> with <code class="rounded bg-tray px-1.5 py-0.5 font-mono text-xs text-ink">provisioningApp=[]</code> and silently drops the switch. The cable and laptop are healthy; the phone never advertised RNDIS or CDC-NCM.
                 </p>
               </div>
 
               <div class="mt-6 grid grid-cols-1 gap-3 border-t border-slate-900/[0.06] pt-5 sm:grid-cols-3 font-mono text-xs">
-                <div class="rounded-xl bg-paper p-3">
+                <div class="rounded-xl border border-slate-900/[0.05] bg-paper p-3">
                   <div class="text-ink-muted">USB_STATE</div>
                   <div class="mt-1 font-medium text-amber-800">rndis=false</div>
                 </div>
-                <div class="rounded-xl bg-paper p-3">
+                <div class="rounded-xl border border-slate-900/[0.05] bg-paper p-3">
                   <div class="text-ink-muted">Linux Gadget</div>
                   <div class="mt-1 font-medium text-ink">mtp,adb</div>
                 </div>
-                <div class="rounded-xl bg-paper p-3">
+                <div class="rounded-xl border border-slate-900/[0.05] bg-paper p-3">
                   <div class="text-ink-muted">Windows NIC</div>
                   <div class="mt-1 font-medium text-ink-muted">Absent</div>
                 </div>
@@ -299,7 +427,7 @@
     </section>
 
     <!-- Interactive Double-Bezel Troubleshooter -->
-    <section id="troubleshooter" class="scroll-mt-24 border-t border-slate-900/[0.06] py-20 lg:py-28">
+    <section id="troubleshooter" class="scroll-mt-28 border-t border-slate-900/[0.06] py-20 lg:py-28">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="bezel-outer reveal-on-scroll">
           <div class="bezel-inner p-6 sm:p-8 lg:p-10">
@@ -312,26 +440,26 @@
             </div>
 
             <div class="mt-6 grid gap-6 lg:grid-cols-12">
-              <div class="flex flex-col gap-2.5 lg:col-span-5" id="symptomButtons">
-                <button type="button" data-symptom="mtp" class="symptom-btn rounded-2xl border border-accent bg-blue-50/60 p-4 text-left transition-colors">
+              <div class="flex min-w-0 flex-col gap-2.5 lg:col-span-5" id="symptomButtons">
+                <button type="button" data-symptom="mtp" class="symptom-btn rounded-2xl border border-accent bg-blue-50/70 p-4 text-left shadow-xs transition-[background-color,border-color,box-shadow] duration-150">
                   <div class="text-sm font-semibold text-ink">Tapped USB tethering, PC sees nothing</div>
                   <div class="mt-1 text-xs text-ink-secondary">File Transfer works, no network adapter</div>
                 </button>
-                <button type="button" data-symptom="role" class="symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-colors hover:bg-tray">
+                <button type="button" data-symptom="role" class="symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-[background-color,border-color,box-shadow] duration-150 hover:border-blue-300 hover:bg-white">
                   <div class="text-sm font-semibold text-ink">Phone says "Could not switch"</div>
                   <div class="mt-1 text-xs text-ink-secondary">Inside USB Preferences / Connected device</div>
                 </button>
-                <button type="button" data-symptom="win10ncm" class="symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-colors hover:bg-tray">
+                <button type="button" data-symptom="win10ncm" class="symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-[background-color,border-color,box-shadow] duration-150 hover:border-blue-300 hover:bg-white">
                   <div class="text-sm font-semibold text-ink">Yellow warning icon in Device Manager</div>
                   <div class="mt-1 text-xs text-ink-secondary">Shows CDC NCM or Unknown Device</div>
                 </button>
-                <button type="button" data-symptom="nointernet" class="symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-colors hover:bg-tray">
+                <button type="button" data-symptom="nointernet" class="symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-[background-color,border-color,box-shadow] duration-150 hover:border-blue-300 hover:bg-white">
                   <div class="text-sm font-semibold text-ink">Adapter appears, zero internet</div>
                   <div class="mt-1 text-xs text-ink-secondary">169.254.x.x or pages time out</div>
                 </button>
               </div>
 
-              <div id="symptomResult" class="min-h-[296px] rounded-2xl border border-slate-900/[0.08] bg-paper p-5 sm:p-7 lg:col-span-7">
+              <div id="symptomResult" class="min-h-[296px] min-w-0 rounded-2xl border border-slate-900/[0.08] bg-paper p-5 sm:p-7 lg:col-span-7">
                 <!-- Populated cleanly by assets/app.js with fixed min-height -->
               </div>
             </div>
@@ -341,11 +469,11 @@
     </section>
 
     <!-- Sequential OEM & Laptop Playbooks -->
-    <section id="guides" class="scroll-mt-24 border-t border-slate-900/[0.06] py-20 lg:py-28">
+    <section id="guides" class="scroll-mt-28 border-t border-slate-900/[0.06] py-20 lg:py-28">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="reveal-on-scroll flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <span class="inline-flex items-center rounded-full border border-slate-900/10 bg-white px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-secondary">Sequential Checklists</span>
+            <span class="inline-flex items-center rounded-full border border-slate-900/10 bg-white px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-secondary shadow-xs">Sequential Checklists</span>
             <h2 class="mt-3 text-3xl font-semibold tracking-tight text-ink">Verified steps by platform</h2>
           </div>
 
@@ -359,13 +487,52 @@
         <div id="guidePanel" class="reveal-on-scroll mt-8 grid min-h-[272px] gap-4 md:grid-cols-2">
           <!-- Populated cleanly by assets/app.js -->
         </div>
+
+        <!-- Edge Cases Handled Matrix -->
+        <div id="edge-cases" class="scroll-mt-28 reveal-on-scroll mt-12">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-ink">Edge Cases &amp; Travel Scenarios Handled</h3>
+            <span class="font-mono text-xs text-ink-muted">Idempotent &amp; Hardware-Safe</span>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="bezel-outer-sm">
+              <div class="bezel-inner-sm h-full p-4">
+                <div class="font-mono text-[11px] font-medium text-amber-800">EDGE CASE 01</div>
+                <div class="mt-1 text-sm font-semibold text-ink">Dual-SIM Data &amp; Carrier Entitlement</div>
+                <p class="mt-1.5 text-xs leading-relaxed text-ink-secondary">Checks active cellular SIM upstream before attribution so empty provisioning checks do not masquerade as laptop driver bugs.</p>
+              </div>
+            </div>
+            <div class="bezel-outer-sm">
+              <div class="bezel-inner-sm h-full p-4">
+                <div class="font-mono text-[11px] font-medium text-accent">EDGE CASE 02</div>
+                <div class="mt-1 text-sm font-semibold text-ink">Travel &amp; Multi-Device Laptops</div>
+                <p class="mt-1.5 text-xs leading-relaxed text-ink-secondary">Rule-based repair covers Android, iPhone USB, and secondary travel phones without locking specific VID/PID IDs or installing risky unsigned kernel drivers.</p>
+              </div>
+            </div>
+            <div class="bezel-outer-sm">
+              <div class="bezel-inner-sm h-full p-4">
+                <div class="font-mono text-[11px] font-medium text-rose-700">EDGE CASE 03</div>
+                <div class="mt-1 text-sm font-semibold text-ink">VPN Kill-Switch &amp; ExpressVPN Lock</div>
+                <p class="mt-1.5 text-xs leading-relaxed text-ink-secondary">Flags desktop VPN Network Lock services or Android Always-On VPN tunnels that block new <code class="font-mono">rndis0</code> / <code class="font-mono">Ethernet</code> subnets even after healthy USB negotiation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Privacy & Shizuku Transparency -->
-    <section id="privacy" class="scroll-mt-24 border-t border-slate-900/[0.06] py-20 lg:py-28">
+    <!-- Trust, Privacy & Zero-Brick Architecture -->
+    <section id="security" class="scroll-mt-28 border-t border-slate-900/[0.06] py-20 lg:py-28">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div class="reveal-on-scroll grid gap-6 lg:grid-cols-2">
+        <div class="reveal-on-scroll max-w-2xl">
+          <span class="inline-flex items-center rounded-full border border-slate-900/10 bg-white px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-secondary shadow-xs">Security, Privacy &amp; Trust</span>
+          <h2 class="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Built to diagnose cleanly without risk</h2>
+          <p class="mt-3 text-base leading-relaxed text-ink-secondary">
+            Every layer, from the Play-compliant Android binary to the plaintext Windows `.bat` helper, is designed so nothing breaks, nothing transmits data, and every switch reverts safely.
+          </p>
+        </div>
+
+        <div class="reveal-on-scroll mt-10 grid gap-6 lg:grid-cols-2">
           <div class="bezel-outer">
             <div class="bezel-inner flex h-full flex-col justify-between p-6 sm:p-8">
               <div>
@@ -373,9 +540,9 @@
                   <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
                   Play Store &amp; F-Droid Ready
                 </span>
-                <h2 class="mt-4 text-2xl font-semibold tracking-tight text-ink">Provably offline by manifest</h2>
+                <h3 class="mt-4 text-2xl font-semibold tracking-tight text-ink">Provably offline Android APK</h3>
                 <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
-                  TetherLens omits <code class="rounded bg-tray px-1.5 py-0.5 font-mono text-xs text-ink">android.permission.INTERNET</code> from its Android manifest. It cannot send telemetry, analytics, or identifiers off your device.
+                  TetherLens omits <code class="rounded bg-tray px-1.5 py-0.5 font-mono text-xs text-ink">android.permission.INTERNET</code> from its manifest. Android's OS sandbox prevents network traffic at the kernel boundary.
                 </p>
                 <ul class="mt-5 space-y-2.5 text-sm text-ink-secondary">
                   <li class="flex items-start gap-2.5">
@@ -384,11 +551,11 @@
                   </li>
                   <li class="flex items-start gap-2.5">
                     <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600"></span>
-                    <span>Exported diagnostic snapshots scrub IMEI, serial numbers, and MAC addresses.</span>
+                    <span>Disables Android cloud backup (<code class="font-mono text-xs text-ink">allowBackup="false"</code>) and scrubs IMEI/serials from reports.</span>
                   </li>
                   <li class="flex items-start gap-2.5">
                     <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600"></span>
-                    <span>Full Apache-2.0 source code with verifiable SHA-256 release artifacts.</span>
+                    <span>Optional Shizuku (<code class="font-mono text-xs text-ink">UID 2000</code>) permits only allow-listed <code class="font-mono text-xs text-ink">rndis</code>, <code class="font-mono text-xs text-ink">ncm</code>, or <code class="font-mono text-xs text-ink">mtp</code> calls.</span>
                   </li>
                 </ul>
               </div>
@@ -411,21 +578,32 @@
             <div class="bezel-inner flex h-full flex-col justify-between p-6 sm:p-8">
               <div>
                 <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-accent ring-1 ring-blue-700/15">
-                  Optional Non-Root Bridge
+                  Zero-Brick Guarantee | Optional ADB
                 </span>
-                <h2 class="mt-4 text-2xl font-semibold tracking-tight text-ink">Why Shizuku is optional</h2>
+                <h3 class="mt-4 text-2xl font-semibold tracking-tight text-ink">Why it never bricks your device</h3>
                 <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
-                  Android protects <code class="rounded bg-tray px-1.5 py-0.5 font-mono text-xs text-ink">UsbManager.setCurrentFunctions</code> with <code class="rounded bg-tray px-1.5 py-0.5 font-mono text-xs text-ink">signature|privileged</code> permissions. No Play Store app can force RNDIS silently without privilege.
+                  By default, our Windows companion uses Microsoft inbox PnP and DHCP rules without Developer Options. When a phone UI ignores tethering, optional <code class="rounded bg-tray px-1.5 py-0.5 font-mono text-xs text-ink">--adb</code> mode asks for your explicit approval before taking action.
                 </p>
-                <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
-                  By default, TetherLens inspects your live USB state and opens exact OEM settings screens with zero extra setup. When an OEM Settings switch refuses to flip, optional Shizuku (<code class="font-mono text-xs text-ink">UID 2000</code> via Wireless Debugging) executes strictly allow-listed <code class="font-mono text-xs text-ink">rndis</code>, <code class="font-mono text-xs text-ink">ncm</code>, or <code class="font-mono text-xs text-ink">mtp</code> transitions.
-                </p>
+                <ul class="mt-5 space-y-2.5 text-sm text-ink-secondary">
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+                    <span><strong>Interactive Consent:</strong> Displays device model, current USB function, and asks <code class="font-mono text-xs text-ink">[A/B/C/D/Q]</code> before acting.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+                    <span><strong>Volatile Runtime Switch Only:</strong> Calls <code class="font-mono text-xs text-ink">svc usb setFunctions</code> in RAM; unplugging the cable or rebooting resets everything.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+                    <span><strong>Zero Persistent Edits:</strong> Never flashes partitions, unlocks bootloaders, touches NVRAM, or modifies `/system`.</span>
+                  </li>
+                </ul>
               </div>
 
               <div class="mt-6 flex items-center justify-between border-t border-slate-900/[0.06] pt-5 text-xs">
-                <span class="font-mono text-ink-muted">Allow-list: rndis | ncm | mtp | reset</span>
-                <a href="https://shizuku.rikka.app/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-medium text-ink hover:underline">
-                  <span>About Shizuku</span>
+                <span class="font-mono text-ink-muted">Auditable Plaintext Companion</span>
+                <a href="https://github.com/Biraj2004/TetherLens/blob/main/companion-windows/README.md" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-medium text-ink hover:underline">
+                  <span>Companion Security Spec</span>
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M7 17L17 7" />
                     <path d="M8 7h9v9" />
@@ -438,23 +616,106 @@
       </div>
     </section>
 
-    <!-- Downloads, Windows Companion & Credits -->
-    <section id="downloads" class="scroll-mt-24 border-t border-slate-900/[0.06] py-20 lg:py-28">
+    <!-- Comprehensive FAQ Accordion -->
+    <section id="faq" class="scroll-mt-28 border-t border-slate-900/[0.06] py-20 lg:py-28">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal-on-scroll text-center">
+          <span class="inline-flex items-center rounded-full border border-slate-900/10 bg-white px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-secondary shadow-xs">Frequently Asked Questions</span>
+          <h2 class="mt-4 text-3xl font-semibold tracking-tight text-ink">Common failure questions answered</h2>
+          <p class="mt-2.5 text-sm text-ink-secondary sm:text-base">Everything about USB tethering stalls, Windows drivers, permissions, and safe operation.</p>
+        </div>
+
+        <div class="reveal-on-scroll mt-10 space-y-3">
+          <details class="faq-item bezel-outer-sm group" open>
+            <summary class="bezel-inner-sm flex list-none items-center justify-between gap-4 p-5 text-left">
+              <span class="text-sm font-semibold text-ink sm:text-base">Why did I tap USB tethering, yet Windows detects nothing?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <div class="px-5 pb-4 pt-2 text-sm leading-relaxed text-ink-secondary">
+              On several Android 14 to 16 OEM builds (such as OriginOS, Funtouch OS, or HyperOS), carrier entitlement checks can hang while leaving <code class="font-mono text-xs text-ink">sys.usb.config</code> on MTP or Charging. Because your phone never exposes an RNDIS or CDC-NCM USB interface, Windows never loads a network adapter.
+            </div>
+          </details>
+
+          <details class="faq-item bezel-outer-sm group">
+            <summary class="bezel-inner-sm flex list-none items-center justify-between gap-4 p-5 text-left">
+              <span class="text-sm font-semibold text-ink sm:text-base">Why does my phone say "Could not switch" under USB controlled by?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <div class="px-5 pb-4 pt-2 text-sm leading-relaxed text-ink-secondary">
+              Selecting <strong>This device</strong> instructs Android to act as a USB OTG host and turn your laptop USB port into a peripheral, which PC USB controllers reject. Always leave <strong>USB controlled by</strong> on <strong>Connected device</strong> and tap <strong>USB tethering</strong> under <em>Use USB for</em>.
+            </div>
+          </details>
+
+          <details class="faq-item bezel-outer-sm group">
+            <summary class="bezel-inner-sm flex list-none items-center justify-between gap-4 p-5 text-left">
+              <span class="text-sm font-semibold text-ink sm:text-base">Can TetherLens or the ADB companion script brick or damage my phone?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <div class="px-5 pb-4 pt-2 text-sm leading-relaxed text-ink-secondary">
+              No. TetherLens has zero <code class="font-mono text-xs text-ink">INTERNET</code> permission and reads local diagnostic state only. Both optional Shizuku and <code class="font-mono text-xs text-ink">Win_Fix_And_Enable_USB_Tethering.bat --adb</code> execute volatile runtime <code class="font-mono text-xs text-ink">svc usb setFunctions</code> switches that disappear automatically on cable unplug or reboot. Zero firmware partitions, bootloaders, or NVRAM settings are ever modified.
+            </div>
+          </details>
+
+          <details class="faq-item bezel-outer-sm group">
+            <summary class="bezel-inner-sm flex list-none items-center justify-between gap-4 p-5 text-left">
+              <span class="text-sm font-semibold text-ink sm:text-base">Do I need Root, ADB, or Developer Options?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <div class="px-5 pb-4 pt-2 text-sm leading-relaxed text-ink-secondary">
+              No. Standard diagnostics, OEM Settings shortcuts, checkable phone/PC guides, and the rule-based Windows driver/service repair work completely without Root, ADB, or Developer Options. Shizuku and <code class="font-mono text-xs text-ink">--adb</code> mode are strictly optional fallbacks if your phone firmware ignores the settings toggle.
+            </div>
+          </details>
+
+          <details class="faq-item bezel-outer-sm group">
+            <summary class="bezel-inner-sm flex list-none items-center justify-between gap-4 p-5 text-left">
+              <span class="text-sm font-semibold text-ink sm:text-base">How do I fix a yellow exclamation mark for CDC NCM on Windows 10?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <div class="px-5 pb-4 pt-2 text-sm leading-relaxed text-ink-secondary">
+              Windows 10 Build 19045 leaves generic <code class="font-mono text-xs text-ink">USB\Class_02&amp;SubClass_0d&amp;Prot_00</code> commented out in <code class="font-mono text-xs text-ink">usbncm.inf</code>. Open Device Manager, right-click CDC NCM, choose Update driver, Browse my computer, Let me pick, Network adapters, Microsoft, and bind <strong>UsbNcm Host Device</strong> (or run our companion script).
+            </div>
+          </details>
+
+          <details class="faq-item bezel-outer-sm group">
+            <summary class="bezel-inner-sm flex list-none items-center justify-between gap-4 p-5 text-left">
+              <span class="text-sm font-semibold text-ink sm:text-base">Why does USB tethering connect yet web pages still fail to load?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <div class="px-5 pb-4 pt-2 text-sm leading-relaxed text-ink-secondary">
+              Desktop VPN kill-switches (like ExpressVPN Network Lock) or Android Always-On VPN profiles with block-without-VPN enabled can block traffic over newly created USB subnets. Pausing the VPN briefly or renewing DHCP via the companion script restores connectivity.
+            </div>
+          </details>
+
+          <details class="faq-item bezel-outer-sm group">
+            <summary class="bezel-inner-sm flex list-none items-center justify-between gap-4 p-5 text-left">
+              <span class="text-sm font-semibold text-ink sm:text-base">Is TetherLens ready for Google Play Store and F-Droid privacy rules?</span>
+              <svg class="faq-chevron h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <div class="px-5 pb-4 pt-2 text-sm leading-relaxed text-ink-secondary">
+              Yes. TetherLens compiles to <code class="font-mono text-xs text-ink">targetSdk 36</code> cleanly as both signed APK and Play Store App Bundle (<code class="font-mono text-xs text-ink">.aab</code>), omits <code class="font-mono text-xs text-ink">INTERNET</code> permission, declares zero data collected or shared, and exposes its full Apache-2.0 source and legal documents transparently.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downloads, Windows + ADB Companion & Credits -->
+    <section id="downloads" class="scroll-mt-28 border-t border-slate-900/[0.06] py-20 lg:py-28">
       <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div class="bezel-outer reveal-on-scroll">
           <div class="bezel-inner p-6 sm:p-8 lg:p-10">
             <div class="grid items-center gap-8 lg:grid-cols-12">
-              <div class="lg:col-span-7">
-                <span class="inline-flex items-center rounded-full border border-slate-900/10 bg-paper px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-secondary">Android + Windows Companion</span>
-                <h2 class="mt-4 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Install TetherLens and pair with Windows</h2>
+              <div class="min-w-0 lg:col-span-6">
+                <span class="inline-flex items-center rounded-full border border-slate-900/10 bg-paper px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-ink-secondary">Android + Companion Bundle</span>
+                <h2 class="mt-4 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Get the APK and companion script in one repo</h2>
                 <p class="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-base">
-                  Download the signed universal APK and SHA-256 verification file from GitHub Releases, and keep our rule-based Windows 10/11 repair script on hand for stubborn PC hubs.
+                  Install the signed universal APK (verified by <code class="font-mono text-xs text-ink">SHA256SUMS.txt</code>) on Android, and run the Windows companion in either zero-ADB mode or optional interactive <code class="font-mono text-xs text-ink">--adb</code> mode when a phone UI stalls.
                 </p>
 
                 <div class="mt-6 flex flex-wrap items-center gap-3.5">
                   <a href="https://github.com/Biraj2004/TetherLens/releases/latest" target="_blank" rel="noopener noreferrer"
                      class="btn-pill group inline-flex items-center gap-3 rounded-full bg-accent py-2 pl-6 pr-2 text-sm font-medium text-white hover:bg-accent-hover">
-                    <span>Latest Release (v1.0.1)</span>
+                    <span>Latest Release (v1.0.2)</span>
                     <span class="btn-icon-nest inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white">
                       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M7 17L17 7" />
@@ -465,7 +726,7 @@
 
                   <a href="https://github.com/Biraj2004/TetherLens/blob/main/companion-windows/Win_Fix_And_Enable_USB_Tethering.bat" target="_blank" rel="noopener noreferrer"
                      class="btn-pill inline-flex items-center gap-2 rounded-full border border-slate-900/12 bg-paper px-5 py-3 text-sm font-medium text-ink hover:bg-tray">
-                    <span>Windows .bat Companion</span>
+                    <span>Download .bat Companion</span>
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M7 17L17 7" />
                       <path d="M8 7h9v9" />
@@ -474,15 +735,23 @@
                 </div>
               </div>
 
-              <div class="lg:col-span-5">
-                <div class="rounded-2xl border border-slate-900/10 bg-[#0F172A] p-5 font-mono text-xs text-slate-200">
-                  <div class="flex items-center justify-between border-b border-slate-800 pb-3 text-slate-400">
-                    <span>Windows Companion CLI</span>
+              <div class="min-w-0 space-y-3 lg:col-span-6">
+                <div class="rounded-2xl border border-slate-900/10 bg-[#0F172A] p-4 sm:p-5 font-mono text-xs text-slate-200 shadow-lg">
+                  <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 text-slate-400">
+                    <span>1. Rule-Based Windows Repair (No ADB Required)</span>
                     <button id="copyCmdBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-700">Copy</button>
                   </div>
-                  <pre id="winCmdText" class="mt-3 overflow-x-auto whitespace-pre-wrap text-slate-100">Win_Fix_And_Enable_USB_Tethering.bat --auto</pre>
-                  <p class="mt-3 border-t border-slate-800 pt-3 text-[11px] leading-relaxed text-slate-400">
-                    Starts PlugPlay, DeviceInstall, DsmSvc, Dhcp. Disables USB Selective Suspend. Binds inbox RNDIS and UsbNcm drivers.
+                  <pre id="winCmdText" class="mt-2.5 overflow-x-auto whitespace-pre-wrap text-slate-100">Win_Fix_And_Enable_USB_Tethering.bat --auto</pre>
+                </div>
+
+                <div class="rounded-2xl border border-slate-900/10 bg-[#131D33] p-4 sm:p-5 font-mono text-xs text-slate-200 shadow-md">
+                  <div class="flex items-center justify-between border-b border-slate-700/70 pb-2.5 text-slate-400">
+                    <span>2. Optional Interactive ADB Assistant (USB Debugging)</span>
+                    <button id="copyAdbCmdBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-700">Copy</button>
+                  </div>
+                  <pre id="winAdbCmdText" class="mt-2.5 overflow-x-auto whitespace-pre-wrap text-slate-100">Win_Fix_And_Enable_USB_Tethering.bat --adb</pre>
+                  <p class="mt-2.5 border-t border-slate-700/70 pt-2.5 text-[11px] leading-relaxed text-slate-400">
+                    Detects phone model, shows current USB mode, and asks interactively before running temporary RNDIS/NCM switches.
                   </p>
                 </div>
               </div>
@@ -507,7 +776,7 @@
     </section>
   </main>
 
-  <footer class="border-t border-slate-900/[0.07] bg-white/70 py-10 text-xs text-ink-muted">
+  <footer class="border-t border-slate-900/[0.07] bg-white/80 py-10 text-xs text-ink-muted">
     <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
       <div class="flex items-center gap-3">
         <img src="./android-chrome-192x192.png" alt="TetherLens" width="28" height="28" class="h-7 w-7 rounded-lg" />

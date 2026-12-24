@@ -2,6 +2,15 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [1.0.2] - 2026-12-24
+### Added
+- **Interactive ADB Companion Mode (`--adb`):** Upgraded [`Win_Fix_And_Enable_USB_Tethering.bat`](./companion-windows/Win_Fix_And_Enable_USB_Tethering.bat) and added [`companion-windows/README.md`](./companion-windows/README.md) with device inspection, interactive `[A/B/C/D/Q]` consent prompts, read-only connectivity inspection, and zero-brick volatile-only guarantees alongside zero-ADB rule-based Windows recovery.
+- **Full SEO Meta Mapping & Rich Schema:** Added complete `@graph` structured data (`WebSite`, `SoftwareApplication`, `HowTo`, `FAQPage`), `BreadcrumbList` schemas on legal pages, `hreflang` / `robots` / `canonical` consistency, updated `sitemap.xml`, verifiable engineering metrics, edge-case matrix, Trust & Safety breakdown, and a 7-question FAQ accordion on the website.
+- **Play Store Submission Readiness:** Added [`PLAY_STORE_CHECKLIST.md`](./PLAY_STORE_CHECKLIST.md) and verified `bundleRelease` (`.aab`) compilation for Google Play Console submission.
+
+### Fixed
+- **Sticky Header Scroll Margin & Top-Icon Scroll:** Increased section `scroll-mt-28` (`112px`) so anchor navigation never clips card borders beneath the floating navbar, wired clicking the TetherLens header icon to smooth-scroll directly to top (`y = 0`), and refined Double-Bezel hover shadows and tablet navbar wrapping.
+
 ## [1.0.1] - 2026-12-24
 ### Added
 - **Dedicated Info Screen:** Added a 4th top-level Info screen (`InfoRoute`) featuring centered brand emblem, developer attribution (`Biraj Sarkar · @Biraj2004`), direct GitHub/Repo/Website/Releases links, Upstream & Open-Source credits (`Shizuku`, `AOSP`, `HypoMux & BitChord`, `Unslop`, `Plus Jakarta Sans`, `JetBrains Mono`), and in-app Privacy Policy, Terms of Use, and Apache-2.0 License sheets.
