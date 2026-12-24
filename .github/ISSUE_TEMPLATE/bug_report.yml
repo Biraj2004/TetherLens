@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a USB tethering detection issue or OEM-specific quirk
+labels: ["bug"]
+body:
+  - type: input
+    id: phone
+    attributes:
+      label: Phone Brand & Model + Android Version
+      placeholder: "e.g., Vivo X200T (OriginOS 6 / Android 16)"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Laptop OS
+      placeholder: "e.g., Windows 10 22H2 (Build 19045) or macOS 15"
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: TetherLens Zero-PII Diagnostic Report
+      description: Paste the output from TetherLens -> Shizuku & Privacy -> Copy Report
+    validations:
+      required: true

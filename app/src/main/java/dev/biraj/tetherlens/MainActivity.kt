@@ -1,0 +1,153 @@
+package dev.biraj.tetherlens
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
+import dev.biraj.tetherlens.ui.components.LightReflectionBackdrop
+import dev.biraj.tetherlens.ui.navigation.BridgeRoute
+import dev.biraj.tetherlens.ui.navigation.DiagnoseRoute
+import dev.biraj.tetherlens.ui.navigation.GuidesRoute
+import dev.biraj.tetherlens.ui.navigation.TOP_LEVEL_ROUTES
+import dev.biraj.tetherlens.ui.navigation.TopLevelBackStack
+import dev.biraj.tetherlens.ui.screens.BridgeScreen
+import dev.biraj.tetherlens.ui.screens.DiagnoseScreen
+import dev.biraj.tetherlens.ui.screens.GuidesScreen
+import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
+import dev.biraj.tetherlens.ui.theme.TetherLensTheme
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+
+    private val viewModel: TetherLensViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            TetherLensTheme {
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                val topLevelBackStack = remember { TopLevelBackStack<Any>(DiagnoseRoute) }
+                val snackbarHostState = remember { SnackbarHostState() }
+                val scope = rememberCoroutineScope()
+                val palette = LocalReflectionPalette.current
+
+                val showToast: (String) -> Unit = { msg ->
+                    scope.launch {
+                        snackbarHostState.currentSnackbarData?.dismiss()
+                        snackbarHostState.showSnackbar(msg)
+                    }
+                }
+
+                LightReflectionBackdrop {
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        containerColor = Color.Transparent,
+                        contentWindowInsets = WindowInsets.safeDrawing,
+                        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                        bottomBar = {
+                            Surface(
+                                color = palette.glassSurfaceElevated,
+                                border = BorderStroke(1.dp, palette.specularBottomBorder)
+                            ) {
+                                NavigationBar(
+                                    containerColor = Color.Transparent,
+                                    tonalElevation = 0.dp
+                                ) {
+                                    TOP_LEVEL_ROUTES.forEach { route ->
+                                        val selected = route == topLevelBackStack.topLevelKey
+                                        NavigationBarItem(
+                                            selected = selected,
+                                            onClick = { topLevelBackStack.addTopLevel(route) },
+                                            icon = {
+                                                Icon(
+                                                    imageVector = route.icon,
+                                                    contentDescription = route.label
+                                                )
+                                            },
+                                            label = {
+                                                Text(
+                                                    text = route.label,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    ) { innerPadding ->
+                        NavDisplay(
+                            backStack = topLevelBackStack.backStack,
+                            onBack = {
+                                if (topLevelBackStack.backStack.size > 1) {
+                                    topLevelBackStack.removeLast()
+                                } else {
+                                    finish()
+                                }
+                            },
+                            entryProvider = entryProvider {
+                                entry<DiagnoseRoute> {
+                                    DiagnoseScreen(
+                                        uiState = uiState,
+                                        contentPadding = innerPadding,
+                                        onRefresh = { viewModel.refreshAll() },
+                                        onToggleTetherAttempted = { viewModel.toggleUserMarkedTetherAttempt() },
+                                        onOpenGuides = { topLevelBackStack.addTopLevel(GuidesRoute) },
+                                        onOpenBridge = { topLevelBackStack.addTopLevel(BridgeRoute) },
+                                        onShowMessage = showToast
+                                    )
+                                }
+                                entry<GuidesRoute> {
+                                    GuidesScreen(
+                                        uiState = uiState,
+                                        contentPadding = innerPadding,
+                                        onSelectTrack = viewModel::selectTrack,
+                                        onSelectBrand = viewModel::selectBrand,
+                                        onToggleStep = viewModel::toggleStepChecked,
+                                        onShowMessage = showToast
+                                    )
+                                }
+                                entry<BridgeRoute> {
+                                    BridgeScreen(
+                                        uiState = uiState,
+                                        contentPadding = innerPadding,
+                                        onRequestShizukuPermission = viewModel::requestShizukuPermission,
+                                        onTriggerShizukuSwitch = viewModel::triggerShizukuSwitch,
+                                        onSelectPreferredMode = viewModel::setPreferredShizukuMode,
+                                        onBuildReport = viewModel::buildShareReport,
+                                        onShowMessage = showToast
+                                    )
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — TetherLens</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body class="reflection-backdrop min-h-screen text-ink antialiased">
+  <main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <a href="./index.html" class="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 hover:underline">← Back to TetherLens</a>
+
+    <article class="specular-glass mt-6 rounded-3xl p-6 sm:p-10">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">TetherLens Privacy Policy</h1>
+      <p class="mt-2 text-sm font-medium text-slate-500">Effective Date: 2026-12-24 • Developer: Biraj Sarkar (Biraj2004)</p>
+
+      <h2 class="mt-7 text-lg font-bold text-slate-900">1. Offline by Manifest (No INTERNET Permission)</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600">
+        TetherLens does not request <code class="font-mono text-xs">android.permission.INTERNET</code>. It is technically unable to transmit analytics, crash telemetry, usage metrics, or diagnostics over any network.
+      </p>
+
+      <h2 class="mt-6 text-lg font-bold text-slate-900">2. Local Diagnostic Data Read On-Device</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600">
+        While open, TetherLens reads local in-memory USB gadget flags (<code class="font-mono text-xs">android.hardware.usb.action.USB_STATE</code>), local tethering network interfaces (<code class="font-mono text-xs">rndis0</code>, <code class="font-mono text-xs">usb0</code>), and basic link transport capabilities (<code class="font-mono text-xs">ACCESS_NETWORK_STATE</code>). Nothing is persisted to cloud backups (<code class="font-mono text-xs">allowBackup=false</code>).
+      </p>
+
+      <h2 class="mt-6 text-lg font-bold text-slate-900">3. Optional Shizuku Integration</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600">
+        If you explicitly install and grant permission via Shizuku, TetherLens executes only allow-listed USB gadget switches (<code class="font-mono text-xs">rndis</code>, <code class="font-mono text-xs">ncm</code>, <code class="font-mono text-xs">mtp</code>). Shizuku is optional and never invoked without user action.
+      </p>
+
+      <h2 class="mt-6 text-lg font-bold text-slate-900">4. Google Play Data Safety Summary</h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600">
+        Data collected: <strong>None</strong>. Data shared with third parties: <strong>None</strong>.
+      </p>
+    </article>
+  </main>
+</body>
+</html>

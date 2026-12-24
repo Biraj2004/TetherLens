@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 440" fill="none">
+  <defs>
+    <linearGradient id="bgArch" x1="0" y1="0" x2="1100" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7FAFF"/>
+      <stop offset="100%" stop-color="#EEF4FB"/>
+    </linearGradient>
+  </defs>
+  <rect width="1100" height="440" rx="22" fill="url(#bgArch)" stroke="#CBD8EE"/>
+
+  <text x="40" y="48" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0F172A">Why USB Tethering Silently Fails — and How TetherLens Diagnoses It</text>
+
+  <!-- Node 1: Phone Settings -->
+  <rect x="40" y="84" width="290" height="148" rx="18" fill="#FFFFFF" stroke="#B8CBE9" stroke-width="1.5"/>
+  <text x="62" y="116" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1652E6">1. Android Phone UI</text>
+  <text x="62" y="142" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="13" fill="#475569">User taps "USB tethering".</text>
+  <text x="62" y="164" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="13" fill="#475569">On some OEM / Android 16 builds,</text>
+  <text x="62" y="184" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="13" fill="#475569">entitlement checks stall silently.</text>
+  <rect x="62" y="198" width="210" height="22" rx="11" fill="#FEF3DF"/>
+  <text x="74" y="213" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#B45309">sys.usb.config = charging/mtp</text>
+
+  <!-- Arrow 1 -->
+  <path d="M334 158H402" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <polygon points="402,152 414,158 402,164" fill="#94A3B8"/>
+
+  <!-- Node 2: USB Wire Split -->
+  <rect x="418" y="84" width="276" height="148" rx="18" fill="#FFFFFF" stroke="#B8CBE9" stroke-width="1.5"/>
+  <text x="440" y="116" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#B45309">2. USB Cable Descriptors</text>
+  <text x="440" y="144" font-family="JetBrains Mono, monospace" font-size="12" fill="#B91C1C">Stuck: Class 06/01 (MTP)</text>
+  <text x="440" y="166" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="12.5" fill="#475569">Laptop sees NO network NIC.</text>
+  <line x1="440" y1="180" x2="670" y2="180" stroke="#E2E8F0"/>
+  <text x="440" y="200" font-family="JetBrains Mono, monospace" font-size="12" fill="#0A8754">Fixed: Class E0/01/03 (RNDIS)</text>
+  <text x="440" y="218" font-family="JetBrains Mono, monospace" font-size="12" fill="#0A8754">    or Class 02/0D/00 (NCM)</text>
+
+  <!-- Arrow 2 -->
+  <path d="M698 158H766" stroke="#0A8754" stroke-width="2.5"/>
+  <polygon points="766,152 778,158 766,164" fill="#0A8754"/>
+
+  <!-- Node 3: Laptop Host -->
+  <rect x="782" y="84" width="278" height="148" rx="18" fill="#FFFFFF" stroke="#B8CBE9" stroke-width="1.5"/>
+  <text x="804" y="116" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#0A8754">3. Windows / macOS Host</text>
+  <text x="804" y="142" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="13" fill="#475569">Auto-binds Remote NDIS or</text>
+  <text x="804" y="162" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="13" fill="#475569">UsbNcm Host Device + DHCP.</text>
+  <rect x="804" y="198" width="212" height="22" rx="11" fill="#E5F7EF"/>
+  <text x="816" y="213" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#0A8754">Ethernet NIC UP (DHCP OK)</text>
+
+  <!-- Bottom TetherLens Engine Layer -->
+  <rect x="40" y="268" width="1020" height="134" rx="20" fill="#EBF2FF" stroke="#1652E6" stroke-opacity="0.35" stroke-width="1.5"/>
+  <text x="64" y="302" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#0F172A">TetherLens Resolution Flow (Offline &amp; Zero Telemetry)</text>
+  <text x="64" y="330" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="13.5" fill="#334155">1) Unprivileged Probe reads USB_STATE + rndis0/usb0 + ConnectivityManager  ->  2) Pinpoints Phone vs Cable vs Laptop</text>
+  <text x="64" y="354" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="13.5" fill="#334155">3) Deep-links to USB Preferences / Tethering / SIM + Sequential OEM &amp; PC Guides  ->  4) Optional Shizuku switches RNDIS/NCM</text>
+  <text x="64" y="382" font-family="JetBrains Mono, monospace" font-size="12" fill="#1652E6">Companion PC Script: Win_Fix_And_Enable_USB_Tethering.bat (Rule-Based Windows 10/11 Recovery)</text>
+</svg>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TetherLens — USB Tethering Diagnostics &amp; Recovery for Android</title>
+  <meta name="description" content="Pinpoint why Android USB tethering silently fails between your phone and Windows/macOS laptop. Live USB_STATE diagnostics, OEM guides, and optional non-root Shizuku recovery with zero telemetry." />
+  <meta name="theme-color" content="#F5F8FE" />
+  <meta property="og:title" content="TetherLens — Fix Silent Android USB Tethering Failures" />
+  <meta property="og:description" content="100% offline Android app (no INTERNET permission, no root) + Windows companion script to diagnose RNDIS, CDC-NCM, and carrier-entitlement stalls." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body class="reflection-backdrop min-h-screen text-ink antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Sticky Specular Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-2.5 text-slate-900 no-underline">
+        <img src="./assets/logo.svg" alt="TetherLens Logo" class="h-9 w-9 rounded-xl shadow-sm" />
+        <span class="text-lg font-extrabold tracking-tight">TetherLens</span>
+      </a>
+
+      <nav aria-label="Primary Navigation" class="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex">
+        <a href="#problem" class="transition-colors hover:text-blue-700">The Problem</a>
+        <a href="#troubleshooter" class="transition-colors hover:text-blue-700">Diagnose Tool</a>
+        <a href="#guides" class="transition-colors hover:text-blue-700">Guides</a>
+        <a href="#privacy" class="transition-colors hover:text-blue-700">Privacy</a>
+        <a href="#downloads" class="rounded-full bg-blue-600 px-4 py-2 text-white shadow-sm transition hover:bg-blue-700">Get APK &amp; Script</a>
+      </nav>
+
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobileNav"
+        aria-label="Toggle navigation menu"
+        class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white/90 p-2 text-slate-700 shadow-xs transition hover:bg-slate-50 md:hidden"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobileNav" class="hidden border-t border-slate-200/70 bg-white/95 px-4 py-3 md:hidden">
+      <div class="flex flex-col gap-2 text-sm font-semibold text-slate-700">
+        <a href="#problem" class="rounded-lg px-3 py-2 hover:bg-blue-50">The Problem</a>
+        <a href="#troubleshooter" class="rounded-lg px-3 py-2 hover:bg-blue-50">Diagnose Tool</a>
+        <a href="#guides" class="rounded-lg px-3 py-2 hover:bg-blue-50">Sequential Guides</a>
+        <a href="#privacy" class="rounded-lg px-3 py-2 hover:bg-blue-50">Privacy &amp; Play Store</a>
+        <a href="#downloads" class="mt-1 rounded-xl bg-blue-600 px-4 py-2.5 text-center text-white">Get APK &amp; Script</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pb-20">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-600"></span>
+            <span>100% Offline • Zero INTERNET Permission • No Root</span>
+          </div>
+
+          <h1 class="mt-5 text-[clamp(2.15rem,4.5vw,3.55rem)] font-extrabold leading-[1.08] tracking-tight text-slate-900">
+            Tapped <span class="text-blue-700">USB tethering</span>, yet your laptop detects nothing?
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            When Android carrier-entitlement checks or OEM USB controllers silently keep your phone in
+            <code class="rounded bg-white/90 px-1.5 py-0.5 font-mono text-sm text-amber-800 ring-1 ring-slate-200">MTP / Charging</code>
+            mode, Windows never sees an adapter. <strong>TetherLens</strong> inspects your phone's real USB state, separates phone vs. cable vs. PC driver faults in seconds, and walks you through the exact fix.
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3.5">
+            <a href="https://github.com/Biraj2004/TetherLens/releases" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              Download APK (GitHub Releases)
+            </a>
+            <a href="#troubleshooter"
+               class="specular-glass-subtle inline-flex items-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold text-slate-800 transition hover:border-blue-300">
+              Interactive Troubleshooter
+            </a>
+            <a href="https://github.com/Biraj2004/TetherLens" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-slate-600 transition hover:text-slate-900">
+              View Source on GitHub →
+            </a>
+          </div>
+        </div>
+
+        <!-- Live USB Wire Comparison Card -->
+        <div class="lg:col-span-5">
+          <div class="specular-glass rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live USB Wire View</span>
+              <div class="inline-flex rounded-full bg-slate-100 p-1 text-xs font-bold">
+                <button id="simStuckBtn" type="button" class="rounded-full bg-white px-3 py-1 text-amber-800 shadow-xs transition">Stuck (MTP)</button>
+                <button id="simFixedBtn" type="button" class="rounded-full px-3 py-1 text-slate-600 transition hover:text-slate-900">Fixed (RNDIS)</button>
+              </div>
+            </div>
+
+            <div id="simCardBody" class="mt-4 space-y-3">
+              <!-- Populated & toggled cleanly by assets/app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Niche Problem Explained -->
+    <section id="problem" class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-700">Root-Cause Engineering</p>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          Why "just reinstall the Windows driver" fails most people
+        </h2>
+        <p class="mt-3 text-slate-600">
+          USB tethering is a two-sided handshake. If the phone's USB gadget doesn't leave MTP/Charging, no laptop driver can ever load.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <article class="specular-glass-subtle rounded-2xl p-5">
+          <span class="inline-block rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">Phone OS Stall</span>
+          <h3 class="mt-3 text-base font-bold text-slate-900">Carrier Entitlement Hang</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Android 14–16 OEM builds can fire <code class="font-mono text-xs">startTethering</code> with <code class="font-mono text-xs">provisioningApp=[]</code>, leaving <code class="font-mono text-xs">sys.usb.config</code> on <code class="font-mono text-xs">charging</code>.
+          </p>
+        </article>
+
+        <article class="specular-glass-subtle rounded-2xl p-5">
+          <span class="inline-block rounded-full bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-800">USB Role Swap</span>
+          <h3 class="mt-3 text-base font-bold text-slate-900">"Could not switch" Trap</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Tapping <strong>This device</strong> under <em>USB controlled by</em> asks the laptop to act as a USB peripheral, which PC ports reject. Keep it on <strong>Connected device</strong>.
+          </p>
+        </article>
+
+        <article class="specular-glass-subtle rounded-2xl p-5">
+          <span class="inline-block rounded-full bg-teal-100 px-2.5 py-1 text-xs font-bold text-teal-800">Windows 10 Gap</span>
+          <h3 class="mt-3 text-base font-bold text-slate-900">CDC-NCM Unmatched</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Modern Android phones often expose <code class="font-mono text-xs">Class_02&amp;SubClass_0d</code> (CDC-NCM), which Windows 10 Build 19045 leaves commented out in <code class="font-mono text-xs">usbncm.inf</code>.
+          </p>
+        </article>
+
+        <article class="specular-glass-subtle rounded-2xl p-5">
+          <span class="inline-block rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800">Silent Blockers</span>
+          <h3 class="mt-3 text-base font-bold text-slate-900">Power, VPN &amp; Cables</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Charge-only cables, USB Selective Suspend, stopped <code class="font-mono text-xs">DsmSvc</code>, or VPN kill-switches block adapters even after RNDIS comes up.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Troubleshooter -->
+    <section id="troubleshooter" class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="specular-glass rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 md:flex-row md:items-end">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-blue-700">Interactive Diagnosis</p>
+            <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">What symptom are you seeing right now?</h2>
+          </div>
+          <span class="text-xs font-semibold text-slate-500">Select a scenario below for exact attribution</span>
+        </div>
+
+        <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" id="symptomButtons">
+          <button type="button" data-symptom="mtp" class="symptom-btn rounded-2xl border border-blue-600 bg-blue-50/90 p-4 text-left transition">
+            <div class="text-sm font-bold text-slate-900">Tapped USB tethering, PC sees nothing</div>
+            <div class="mt-1 text-xs text-slate-600">File Transfer works, no network adapter</div>
+          </button>
+          <button type="button" data-symptom="role" class="symptom-btn rounded-2xl border border-slate-200 bg-white/80 p-4 text-left transition hover:border-blue-300">
+            <div class="text-sm font-bold text-slate-900">Phone says "Could not switch"</div>
+            <div class="mt-1 text-xs text-slate-600">In USB Preferences / Connected device</div>
+          </button>
+          <button type="button" data-symptom="win10ncm" class="symptom-btn rounded-2xl border border-slate-200 bg-white/80 p-4 text-left transition hover:border-blue-300">
+            <div class="text-sm font-bold text-slate-900">Yellow "!" in Device Manager</div>
+            <div class="mt-1 text-xs text-slate-600">Shows CDC NCM or Unknown Device</div>
+          </button>
+          <button type="button" data-symptom="nointernet" class="symptom-btn rounded-2xl border border-slate-200 bg-white/80 p-4 text-left transition hover:border-blue-300">
+            <div class="text-sm font-bold text-slate-900">Adapter appears, no internet</div>
+            <div class="mt-1 text-xs text-slate-600">169.254.x.x or pages fail to load</div>
+          </button>
+        </div>
+
+        <div id="symptomResult" class="mt-6 rounded-2xl border border-slate-200/90 bg-white/90 p-5 sm:p-6">
+          <!-- Updated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Sequential OEM & Laptop Guides -->
+    <section id="guides" class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-blue-700">Step-by-Step Playbooks</p>
+          <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Granular checklists by device</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 sm:flex-nowrap" id="guideTabs">
+          <button type="button" data-guide="vivo" class="guide-tab shrink-0 whitespace-nowrap rounded-full bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition">Vivo / OriginOS</button>
+          <button type="button" data-guide="android" class="guide-tab shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-blue-300">Samsung / OPPO / Pixel</button>
+          <button type="button" data-guide="windows" class="guide-tab shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-blue-300">Windows 10 / 11</button>
+        </div>
+      </div>
+
+      <div id="guidePanel" class="mt-6 grid gap-4 md:grid-cols-2">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- Privacy & Shizuku Transparency -->
+    <section id="privacy" class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="specular-glass rounded-3xl p-6 sm:p-8">
+          <span class="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Play Store &amp; F-Droid Ready</span>
+          <h2 class="mt-3 text-2xl font-extrabold text-slate-900">Provably Offline. Zero Telemetry.</h2>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">
+            TetherLens intentionally omits <code class="font-mono text-xs text-slate-800">android.permission.INTERNET</code> from its manifest. It cannot phone home, send analytics, or leak device identifiers.
+          </p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-700">
+            <li>• Reads only local <code class="font-mono text-xs">USB_STATE</code>, <code class="font-mono text-xs">NetworkInterface</code>, and <code class="font-mono text-xs">ConnectivityManager</code></li>
+            <li>• Exported reports scrub serial numbers, MAC addresses, and phone numbers</li>
+            <li>• Full Apache-2.0 source code &amp; reproducible unsigned APK builds</li>
+          </ul>
+          <a href="./privacy.html" class="mt-5 inline-block text-sm font-bold text-blue-700 hover:underline">Read Full Privacy Policy →</a>
+        </div>
+
+        <div class="specular-glass rounded-3xl p-6 sm:p-8">
+          <span class="inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">Optional Non-Root Bridge</span>
+          <h2 class="mt-3 text-2xl font-extrabold text-slate-900">Why Shizuku Is Optional (And Honest)</h2>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">
+            Android restricts <code class="font-mono text-xs">UsbManager.setCurrentFunctions</code> with <code class="font-mono text-xs">MANAGE_USB</code> (<code class="font-mono text-xs">signature|privileged</code>). No Play Store app can force RNDIS without privilege—and TetherLens never misleads users about that.
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">
+            By default, TetherLens diagnoses your link and opens the exact settings screens with zero special permissions. If your OEM ROM ignores the UI switch, optional <strong>Shizuku</strong> (using on-device Wireless Debugging, no root) lets you flip RNDIS/NCM with one tap via an allow-listed AIDL service.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downloads & Windows Companion -->
+    <section id="downloads" class="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
+      <div class="specular-glass rounded-3xl p-6 sm:p-8">
+        <div class="grid items-center gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-7">
+            <p class="text-xs font-bold uppercase tracking-widest text-blue-700">Android + Windows Companion</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">Install TetherLens &amp; pair with Windows</h2>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+              Grab the signed universal APK (with SHA-256 verification) from GitHub Releases, and run our rule-based Windows 10/11 repair script whenever a PC has disabled PnP services or USB Selective Suspend.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href="https://github.com/Biraj2004/TetherLens/releases/latest" target="_blank" rel="noopener noreferrer"
+                 class="rounded-2xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">
+                Latest GitHub Release (APK)
+              </a>
+              <a href="https://github.com/Biraj2004/TetherLens/blob/main/companion-windows/Win_Fix_And_Enable_USB_Tethering.bat" target="_blank" rel="noopener noreferrer"
+                 class="rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:border-blue-400">
+                Windows .bat Companion
+              </a>
+            </div>
+          </div>
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-slate-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100 shadow-inner">
+              <div class="mb-2 flex items-center justify-between text-slate-400">
+                <span>Windows Companion CLI</span>
+                <button id="copyCmdBtn" type="button" class="rounded-md bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:bg-slate-700">Copy</button>
+              </div>
+              <pre id="winCmdText" class="overflow-x-auto whitespace-pre-wrap">Win_Fix_And_Enable_USB_Tethering.bat --auto</pre>
+              <div class="mt-3 border-t border-slate-800 pt-2.5 text-[11px] text-slate-400">
+                Checks PlugPlay, DeviceInstall, DsmSvc, Dhcp • Disables USB Selective Suspend • Binds RNDIS / UsbNcm
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200/80 bg-white/70 py-8 text-sm text-slate-600">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2.5">
+        <img src="./assets/logo.svg" alt="TetherLens" class="h-6 w-6 rounded-md" />
+        <span class="font-bold text-slate-900">TetherLens</span>
+        <span>• Apache-2.0 Open Source</span>
+      </div>
+      <div class="flex flex-wrap gap-5 font-medium">
+        <a href="./privacy.html" class="hover:text-blue-700">Privacy Policy</a>
+        <a href="https://github.com/Biraj2004/TetherLens" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">GitHub</a>
+        <a href="https://github.com/Biraj2004/TetherLens/releases" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>

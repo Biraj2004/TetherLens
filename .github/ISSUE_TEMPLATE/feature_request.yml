@@ -1,0 +1,10 @@
+name: Feature / OEM Guide Request
+description: Request support or guide steps for another phone OEM or desktop host
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Describe the OEM / host behavior or improvement
+    validations:
+      required: true

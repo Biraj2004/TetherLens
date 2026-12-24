@@ -1,0 +1,53 @@
+name: Bump Patch & Tag Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_notes_hint:
+        description: Optional short summary for CHANGELOG
+        required: false
+        default: Maintenance and diagnostic refinements
+
+permissions:
+  contents: write
+
+jobs:
+  bump-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute next patch version
+        id: ver
+        run: |
+          LATEST_TAG=$(git tag -l 'v*.*.*' --sort=-v:refname | head -n 1)
+          if [[ -z "$LATEST_TAG" ]]; then
+            NEXT_VER="1.0.0"
+          else
+            RAW="${LATEST_TAG#v}"
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$RAW"
+            NEXT_VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
+          fi
+          IFS='.' read -r MJ MN PT <<< "$NEXT_VER"
+          NEXT_CODE=$((MJ * 10000 + MN * 100 + PT))
+          echo "version=${NEXT_VER}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${NEXT_VER}" >> "$GITHUB_OUTPUT"
+          echo "code=${NEXT_CODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Update versionName and versionCode
+        run: |
+          sed -i "s/versionCode = [0-9]\+/versionCode = ${{ steps.ver.outputs.code }}/" app/build.gradle.kts
+          sed -i "s/versionName = \"[^\"]\+\"/versionName = \"${{ steps.ver.outputs.version }}\"/" app/build.gradle.kts
+
+      - name: Commit version bump and push tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/build.gradle.kts
+          git commit -m "chore(release): bump version to ${{ steps.ver.outputs.tag }}" || true
+          git push origin HEAD:main
+          git tag -a "${{ steps.ver.outputs.tag }}" -m "TetherLens ${{ steps.ver.outputs.tag }} — ${{ inputs.release_notes_hint }}"
+          git push origin "${{ steps.ver.outputs.tag }}"

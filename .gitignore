@@ -1,0 +1,34 @@
+# Gradle & Android Studio
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.idea/
+captures/
+.navigation/
+.cxx/
+*.hprof
+
+# Keystores & secrets (never commit signing keys)
+*.jks
+*.keystore
+signing.properties
+
+# Outputs & logs
+*.apk
+*.aab
+*.ap_
+*.dex
+*.log
+
+# Node / Web build caches (docs)
+docs/node_modules/
+node_modules/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
