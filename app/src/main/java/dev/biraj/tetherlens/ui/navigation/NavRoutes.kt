@@ -67,6 +67,7 @@ class TopLevelBackStack<T : Any>(startKey: T) {
     }
 
     fun addTopLevel(key: T) {
+        if (key == topLevelKey && (topLevelStacks[key]?.size ?: 1) <= 1) return
         if (topLevelStacks[key] == null) {
             topLevelStacks[key] = mutableStateListOf(key)
         } else {

@@ -156,6 +156,7 @@ fun InfoScreen(
             SpecularGlassCard(elevated = true, contentPadding = 12.dp) {
                 VaultListRow(
                     icon = Icons.Rounded.Person,
+                    iconTint = palette.statusInfo,
                     title = "Biraj Sarkar (@Biraj2004)",
                     subtitle = "Open GitHub developer profile",
                     trailing = {
@@ -168,9 +169,10 @@ fun InfoScreen(
                     },
                     onClick = { openLink("https://github.com/Biraj2004") }
                 )
-                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.Code,
+                    iconTint = palette.statusInfo,
                     title = "TetherLens Repository",
                     subtitle = "github.com/Biraj2004/TetherLens",
                     trailing = {
@@ -183,9 +185,10 @@ fun InfoScreen(
                     },
                     onClick = { openLink("https://github.com/Biraj2004/TetherLens") }
                 )
-                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.Language,
+                    iconTint = palette.statusInfo,
                     title = "Website & Guides",
                     subtitle = "biraj2004.github.io/TetherLens",
                     trailing = {
@@ -198,9 +201,10 @@ fun InfoScreen(
                     },
                     onClick = { openLink("https://biraj2004.github.io/TetherLens/") }
                 )
-                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.Description,
+                    iconTint = palette.statusInfo,
                     title = "GitHub Releases & Companion",
                     subtitle = "Signed APK & Win_Fix_And_Enable_USB_Tethering.bat",
                     trailing = {
@@ -226,20 +230,23 @@ fun InfoScreen(
             SpecularGlassCard(contentPadding = 12.dp) {
                 VaultListRow(
                     icon = Icons.Rounded.VerifiedUser,
+                    iconTint = palette.statusInfo,
                     title = "Privacy Policy",
                     subtitle = "Zero telemetry, zero ads, offline by manifest",
                     onClick = { activeLegalDoc = LegalDocument.PRIVACY }
                 )
-                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.Gavel,
+                    iconTint = palette.statusInfo,
                     title = "Terms of Use",
                     subtitle = "Usage guidelines and warranty disclaimer",
                     onClick = { activeLegalDoc = LegalDocument.TERMS }
                 )
-                HorizontalDivider(modifier = Modifier.padding(start = 54.dp), color = palette.hairline)
+                HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.Lock,
+                    iconTint = palette.statusInfo,
                     title = "Apache License 2.0 & Trademarks",
                     subtitle = "Open-source notice and non-affiliation",
                     onClick = { activeLegalDoc = LegalDocument.LICENSE }
@@ -350,48 +357,6 @@ fun InfoScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun InfoActionRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Icon(
-            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(16.dp)
-        )
     }
 }
 

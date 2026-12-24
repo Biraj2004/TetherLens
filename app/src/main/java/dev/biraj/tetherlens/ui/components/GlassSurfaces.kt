@@ -40,12 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -73,7 +73,7 @@ fun LightReflectionBackdrop(
 }
 
 /**
- * Tactile springless press feedback (0.985f scale over 110ms) matching Emil Kowalski UI physics.
+ * Tactile 110ms press scale feedback (zero bounce).
  */
 fun Modifier.tactilePressScale(pressedScale: Float = 0.985f): Modifier = composed {
     val interactionSource = remember { MutableInteractionSource() }
@@ -89,9 +89,6 @@ fun Modifier.tactilePressScale(pressedScale: Float = 0.985f): Modifier = compose
     }
 }
 
-/**
- * Centered top header matching website's floating precision and Bitwarden vault top bar balance.
- */
 @Composable
 fun CenteredScreenHeader(
     title: String,
@@ -111,7 +108,7 @@ fun CenteredScreenHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    TetherLensEmblem(size = 32.dp)
+                    TetherLensEmblem(size = 30.dp)
                     Spacer(Modifier.width(10.dp))
                     Text(
                         text = title,
@@ -132,7 +129,7 @@ fun CenteredScreenHeader(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
@@ -151,9 +148,6 @@ fun CenteredScreenHeader(
     }
 }
 
-/**
- * Bitwarden-inspired grouped section caption placed cleanly above each hardware tray card.
- */
 @Composable
 fun VaultSectionHeader(
     text: String,
@@ -162,76 +156,146 @@ fun VaultSectionHeader(
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelMedium.copy(
-            letterSpacing = 0.8.sp
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.75.sp
         ),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = 6.dp, top = 2.dp),
+        modifier = modifier.padding(start = 4.dp, top = 4.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
 }
 
 /**
- * Double-bezel (hardware tray) specular glass surface:
- * outer machined rim + 3.dp recess + inner reflective card with top-edge light highlight.
+ * Crisp card surface: elevated Hero cards get a refined Double-Bezel machined tray;
+ * grouped list cards use a clean single hairline enclosure to avoid visual clutter.
  */
 @Composable
 fun SpecularGlassCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 22.dp,
+    cornerRadius: Dp = 20.dp,
     elevated: Boolean = false,
     contentPadding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalReflectionPalette.current
-    val outerShape = RoundedCornerShape(cornerRadius)
-    val innerShape = RoundedCornerShape((cornerRadius - 3.dp).coerceAtLeast(10.dp))
-    val innerColor = if (elevated) palette.glassSurfaceElevated else palette.glassSurface
 
-    val innerRim = Brush.linearGradient(
-        colors = listOf(palette.specularTopBorder, palette.specularBottomBorder),
-        start = Offset(0f, 0f),
-        end = Offset(500f, 500f)
-    )
+    if (elevated) {
+        val outerShape = RoundedCornerShape(cornerRadius)
+        val innerShape = RoundedCornerShape((cornerRadius - 3.dp).coerceAtLeast(10.dp))
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (!palette.isDark) {
-                    Modifier.shadow(
-                        elevation = if (elevated) 10.dp else 4.dp,
-                        shape = outerShape,
-                        ambientColor = Color(0x180F172A),
-                        spotColor = Color(0x180F172A)
-                    )
-                } else {
-                    Modifier
-                }
-            )
-            .clip(outerShape)
-            .background(palette.bezelOuter)
-            .border(BorderStroke(1.dp, palette.bezelRim), outerShape)
-            .padding(3.dp)
-    ) {
-        Column(
-            modifier = Modifier
+        Box(
+            modifier = modifier
                 .fillMaxWidth()
-                .clip(innerShape)
-                .background(innerColor)
-                .border(BorderStroke(1.dp, innerRim), innerShape)
-                .padding(contentPadding)
+                .then(
+                    if (!palette.isDark) {
+                        Modifier.shadow(
+                            elevation = 8.dp,
+                            shape = outerShape,
+                            ambientColor = Color(0x160F172A),
+                            spotColor = Color(0x160F172A)
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
+                .clip(outerShape)
+                .background(palette.bezelOuter)
+                .border(BorderStroke(1.dp, palette.bezelRim), outerShape)
+                .padding(3.dp)
         ) {
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-                content()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(innerShape)
+                    .background(palette.glassSurfaceElevated)
+                    .border(BorderStroke(1.dp, palette.specularTopBorder), innerShape)
+                    .padding(contentPadding)
+            ) {
+                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                    content()
+                }
+            }
+        }
+    } else {
+        val shape = RoundedCornerShape(cornerRadius)
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = shape,
+            color = palette.glassSurface,
+            border = BorderStroke(1.dp, palette.bezelRim),
+            shadowElevation = if (palette.isDark) 0.dp else 2.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(contentPadding)
+            ) {
+                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                    content()
+                }
             }
         }
     }
 }
 
 /**
- * Bitwarden-style grouped list row with rounded icon container, clear copy, and trailing action.
+ * Clean, zero-checkmark segmented pill selector (no sluggish animation or bulky M3 icons).
  */
+@Composable
+fun CalmSegmentedBar(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalReflectionPalette.current
+    val trayBg = if (palette.isDark) Color(0xFF11151F) else Color(0xFFE9EDF5)
+    val thumbBg = if (palette.isDark) Color(0xFF202738) else Color(0xFFFFFFFF)
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = trayBg,
+        border = BorderStroke(1.dp, palette.hairline)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            options.forEachIndexed { index, label ->
+                val selected = index == selectedIndex
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(11.dp))
+                        .clickable { onSelect(index) },
+                    shape = RoundedCornerShape(11.dp),
+                    color = if (selected) thumbBg else Color.Transparent,
+                    border = if (selected) BorderStroke(1.dp, palette.bezelRim) else null,
+                    shadowElevation = if (selected && !palette.isDark) 1.dp else 0.dp
+                ) {
+                    Box(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun VaultListRow(
     icon: ImageVector,
@@ -249,7 +313,7 @@ fun VaultListRow(
     val rowModifier = if (onClick != null) {
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 10.dp)
     } else {
@@ -264,17 +328,16 @@ fun VaultListRow(
     ) {
         Box(
             modifier = Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(11.dp))
-                .background(resolvedIconBg)
-                .border(BorderStroke(1.dp, iconTint.copy(alpha = 0.18f)), RoundedCornerShape(11.dp)),
+                .size(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(resolvedIconBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(19.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
 
@@ -361,7 +424,6 @@ fun TetherLensEmblem(
         border = BorderStroke(1.dp, palette.bezelRim),
         shadowElevation = if (palette.isDark) 0.dp else 2.dp
     ) {
-        // Scale 108dp adaptive artboard by ~1.38x so the 72dp safe-zone emblem fills cleanly in Dark & Light modes
         Box(
             modifier = Modifier
                 .fillMaxSize()

@@ -5,6 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -17,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -87,7 +91,7 @@ class MainActivity : ComponentActivity() {
                             SnackbarHost(hostState = snackbarHostState) { data ->
                                 Surface(
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     color = palette.glassSurfaceElevated,
                                     contentColor = MaterialTheme.colorScheme.onSurface,
                                     border = BorderStroke(1.dp, palette.bezelRim),
@@ -103,45 +107,55 @@ class MainActivity : ComponentActivity() {
                         },
                         bottomBar = {
                             Surface(
-                                color = palette.glassSurfaceElevated,
-                                border = BorderStroke(1.dp, palette.bezelRim)
+                                color = palette.glassSurfaceElevated
                             ) {
-                                NavigationBar(
-                                    containerColor = Color.Transparent,
-                                    tonalElevation = 0.dp
-                                ) {
-                                    TOP_LEVEL_ROUTES.forEach { route ->
-                                        val selected = route == topLevelBackStack.topLevelKey
-                                        NavigationBarItem(
-                                            selected = selected,
-                                            onClick = { topLevelBackStack.addTopLevel(route) },
-                                            colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                            ),
-                                            icon = {
-                                                Icon(
-                                                    imageVector = route.icon,
-                                                    contentDescription = route.label
-                                                )
-                                            },
-                                            label = {
-                                                Text(
-                                                    text = route.label,
-                                                    style = MaterialTheme.typography.labelMedium
-                                                )
-                                            }
-                                        )
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    HorizontalDivider(
+                                        color = palette.hairline,
+                                        modifier = Modifier.align(Alignment.TopCenter)
+                                    )
+                                    NavigationBar(
+                                        containerColor = Color.Transparent,
+                                        tonalElevation = 0.dp
+                                    ) {
+                                        TOP_LEVEL_ROUTES.forEach { route ->
+                                            val selected = route == topLevelBackStack.topLevelKey
+                                            val activeColor = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
+                                            NavigationBarItem(
+                                                selected = selected,
+                                                onClick = { topLevelBackStack.addTopLevel(route) },
+                                                colors = NavigationBarItemDefaults.colors(
+                                                    selectedIconColor = activeColor,
+                                                    selectedTextColor = activeColor,
+                                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                                ),
+                                                icon = {
+                                                    Icon(
+                                                        imageVector = route.icon,
+                                                        contentDescription = route.label
+                                                    )
+                                                },
+                                                label = {
+                                                    Text(
+                                                        text = route.label,
+                                                        style = MaterialTheme.typography.labelMedium
+                                                    )
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     ) { innerPadding ->
+                        // Instant 0ms transitions between top-level screens (zero slide/fade delay)
                         NavDisplay(
                             backStack = topLevelBackStack.backStack,
+                            transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+                            popTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+                            predictivePopTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
                             onBack = {
                                 if (topLevelBackStack.backStack.size > 1) {
                                     topLevelBackStack.removeLast()

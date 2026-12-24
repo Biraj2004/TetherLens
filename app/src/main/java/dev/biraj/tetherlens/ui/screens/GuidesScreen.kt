@@ -2,7 +2,6 @@ package dev.biraj.tetherlens.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,17 +18,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,6 +42,7 @@ import dev.biraj.tetherlens.model.GuideShortcut
 import dev.biraj.tetherlens.model.GuideStep
 import dev.biraj.tetherlens.model.GuideTrack
 import dev.biraj.tetherlens.model.OemBrand
+import dev.biraj.tetherlens.ui.components.CalmSegmentedBar
 import dev.biraj.tetherlens.ui.components.CenteredScreenHeader
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
 import dev.biraj.tetherlens.ui.components.VaultSectionHeader
@@ -62,11 +60,13 @@ fun GuidesScreen(
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val palette = LocalReflectionPalette.current
     val steps = if (uiState.selectedTrack == GuideTrack.PHONE) {
         GuideContent.phoneStepsFor(uiState.selectedBrand)
     } else {
         GuideContent.laptopSteps
     }
+    val tracks = GuideTrack.entries
 
     LazyColumn(
         modifier = Modifier
@@ -87,45 +87,44 @@ fun GuidesScreen(
             )
         }
 
-        // Clean Segmented Platform Selector (Zero Horizontal Scroll)
+        // Sleek checkmark-free segmented bar
         item {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                GuideTrack.entries.forEachIndexed { index, track ->
-                    SegmentedButton(
-                        selected = uiState.selectedTrack == track,
-                        onClick = { onSelectTrack(track) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = GuideTrack.entries.size
-                        ),
-                        label = {
-                            Text(
-                                text = track.label,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    )
-                }
-            }
+            CalmSegmentedBar(
+                options = tracks.map { it.label },
+                selectedIndex = tracks.indexOf(uiState.selectedTrack).coerceAtLeast(0),
+                onSelect = { idx -> onSelectTrack(tracks[idx]) }
+            )
         }
 
-        // Wrapped OEM Brand Selector Pills (No Horizontal Scrollbar, No Breaking Pills)
+        // Compact wrapped OEM pills (no horizontal scrollbar, no pill wrapping)
         if (uiState.selectedTrack == GuideTrack.PHONE) {
             item {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     OemBrand.entries.forEach { brand ->
+                        val selected = uiState.selectedBrand == brand
                         FilterChip(
-                            selected = uiState.selectedBrand == brand,
+                            selected = selected,
                             onClick = { onSelectBrand(brand) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = palette.glassSurface,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = selected,
+                                borderColor = palette.bezelRim,
+                                selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                            ),
                             label = {
                                 Text(
                                     text = brand.displayName,
+                                    style = MaterialTheme.typography.labelLarge,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -147,89 +146,98 @@ fun GuidesScreen(
             )
         }
 
-        // Clean Editorial Numbered Steps (Read-first, zero selection clutter)
-        itemsIndexed(steps, key = { _, step -> step.id }) { idx, step ->
-            GuideStepCard(
-                stepNumber = idx + 1,
-                step = step,
-                onLaunchShortcut = { shortcut ->
-                    if (!SettingsNavigator.openShortcut(context, shortcut)) {
-                        onShowMessage("Could not open ${shortcut.buttonLabel} on this ROM.")
+        // Single calm grouped playbook card (eliminates boxy multi-card visual clutter)
+        item {
+            SpecularGlassCard(contentPadding = 14.dp) {
+                steps.forEachIndexed { idx, step ->
+                    GuideStepRow(
+                        stepNumber = idx + 1,
+                        step = step,
+                        onLaunchShortcut = { shortcut ->
+                            if (!SettingsNavigator.openShortcut(context, shortcut)) {
+                                onShowMessage("Could not open ${shortcut.buttonLabel} on this ROM.")
+                            }
+                        }
+                    )
+                    if (idx < steps.lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(start = 46.dp, top = 12.dp, bottom = 12.dp),
+                            color = palette.hairline
+                        )
                     }
                 }
-            )
+            }
         }
     }
 }
 
 @Composable
-private fun GuideStepCard(
+private fun GuideStepRow(
     stepNumber: Int,
     step: GuideStep,
     onLaunchShortcut: (GuideShortcut) -> Unit
 ) {
     val palette = LocalReflectionPalette.current
-    val badgeBg = MaterialTheme.colorScheme.primaryContainer
-    val badgeText = MaterialTheme.colorScheme.onPrimaryContainer
 
-    SpecularGlassCard(elevated = stepNumber == 1) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(badgeBg)
-                    .border(BorderStroke(1.dp, palette.bezelRim), RoundedCornerShape(10.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stepNumber.toString().padStart(2, '0'),
-                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = JetBrainsMono),
-                    color = badgeText,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
+            Text(
+                text = stepNumber.toString().padStart(2, '0'),
+                style = MaterialTheme.typography.labelLarge.copy(fontFamily = JetBrainsMono),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
 
-            Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = step.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = step.detail,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = step.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = step.detail,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-                step.shortcutAction?.let { shortcut ->
-                    Spacer(Modifier.height(10.dp))
-                    OutlinedButton(
-                        onClick = { onLaunchShortcut(shortcut) },
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, palette.bezelRim),
-                        modifier = Modifier.tactilePressScale()
-                    ) {
-                        Text(
-                            text = shortcut.buttonLabel,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(15.dp)
-                        )
-                    }
+            step.shortcutAction?.let { shortcut ->
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = { onLaunchShortcut(shortcut) },
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, palette.bezelRim),
+                    modifier = Modifier.tactilePressScale()
+                ) {
+                    Text(
+                        text = shortcut.buttonLabel,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(15.dp)
+                    )
                 }
             }
         }

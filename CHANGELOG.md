@@ -2,6 +2,11 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [1.0.6] - 2026-12-24
+### Changed
+- **Instant 0ms Tab Switching:** Disabled slide/fade `NavDisplay` animations (`EnterTransition.None togetherWith ExitTransition.None`) and redundant top-level re-stacking so switching between `Diagnose`, `Guides`, `Bridge`, and `Info` is instantaneous.
+- **Obsidian Dark Mode & Crisp Daylight UI/UX Revamp:** Replaced blue-washed dark surfaces with neutral deep Obsidian (`#0A0C12` / `#151923`) and vivid Cobalt primary buttons (`#2563EB` with `#FFFFFF` labels), refined `PlusJakartaSans` semibold/medium weights and line-heights, removed multi-box clutter in `GuidesScreen` in favor of a calm grouped card with subtle hairlines, and replaced Material 3 checkmark `SegmentedButton`s with a custom sleek `CalmSegmentedBar`.
+
 ## [1.0.5] - 2026-12-24
 ### Fixed
 - **Original App Icon Parity Across Dark Mode, Light Mode & Launchers:** Layered `ic_launcher_background` + `ic_launcher_foreground` inside `TetherLensEmblem` so in-app icons always preserve the original optical daylight badge in both Dark Mode and Light Mode, added dedicated clean-contour `ic_launcher_monochrome.xml` for Android 13–16 themed launchers, centered foreground rings comfortably inside the `66dp` adaptive safe zone, and generated standard `mipmap-mdpi` through `mipmap-xxxhdpi` fallback launcher icons.

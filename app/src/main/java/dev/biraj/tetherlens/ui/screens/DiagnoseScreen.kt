@@ -3,7 +3,6 @@ package dev.biraj.tetherlens.ui.screens
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -97,7 +97,6 @@ fun DiagnoseScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Balanced Centered Top Header
         item {
             CenteredScreenHeader(
                 title = "TetherLens",
@@ -108,14 +107,14 @@ fun DiagnoseScreen(
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = "Refresh USB diagnostics",
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
                         )
                     }
                 }
             )
         }
 
-        // Primary Verdict Card
+        // Primary Verdict Hardware Card
         item {
             SpecularGlassCard(elevated = true) {
                 Row(
@@ -132,7 +131,7 @@ fun DiagnoseScreen(
                     Spacer(Modifier.width(8.dp))
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (palette.isDark) Color(0xFF1F2B42) else Color(0xFFF1F5FB),
+                        color = if (palette.isDark) Color(0xFF1E2433) else Color(0xFFF1F4FA),
                         border = BorderStroke(1.dp, palette.hairline)
                     ) {
                         Text(
@@ -165,10 +164,9 @@ fun DiagnoseScreen(
 
                 Spacer(Modifier.height(12.dp))
 
-                // Bitwarden-style calm toggle row
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (palette.isDark) Color(0xFF111A2B) else Color(0xFFF5F8FD),
+                    color = if (palette.isDark) Color(0xFF10131C) else Color(0xFFF4F6FB),
                     border = BorderStroke(1.dp, palette.hairline)
                 ) {
                     Row(
@@ -184,7 +182,7 @@ fun DiagnoseScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Helps separate silent carrier stalls from charging",
+                                text = "Separates carrier stalls from idle charging",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -192,7 +190,11 @@ fun DiagnoseScreen(
                         Spacer(Modifier.width(8.dp))
                         Switch(
                             checked = diag.userMarkedTetherAttempt,
-                            onCheckedChange = { onToggleTetherAttempted() }
+                            onCheckedChange = { onToggleTetherAttempted() },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary
+                            )
                         )
                     }
                 }
@@ -210,9 +212,10 @@ fun DiagnoseScreen(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = Color.White
                         ),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
                             .tactilePressScale()
@@ -233,7 +236,7 @@ fun DiagnoseScreen(
 
                     OutlinedButton(
                         onClick = onOpenGuides,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, palette.bezelRim),
                         modifier = Modifier
                             .weight(1f)
@@ -241,6 +244,7 @@ fun DiagnoseScreen(
                     ) {
                         Text(
                             text = "Fix Guides",
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
@@ -252,7 +256,7 @@ fun DiagnoseScreen(
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = onOpenBridge,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, palette.statusInfo.copy(alpha = 0.35f)),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -279,9 +283,7 @@ fun DiagnoseScreen(
             }
         }
 
-        // Bitwarden Grouped Vault Section: Live Signals (Human meaning + Technical readout)
         item {
-            Spacer(Modifier.height(2.dp))
             VaultSectionHeader("Live Connection Signals")
         }
 
@@ -374,9 +376,7 @@ fun DiagnoseScreen(
             }
         }
 
-        // Bitwarden Grouped Vault Section: Quick Android Settings Redirects
         item {
-            Spacer(Modifier.height(2.dp))
             VaultSectionHeader("Quick Android Settings")
         }
 
@@ -384,6 +384,7 @@ fun DiagnoseScreen(
             SpecularGlassCard(contentPadding = 12.dp) {
                 VaultListRow(
                     icon = Icons.Rounded.SettingsEthernet,
+                    iconTint = palette.statusInfo,
                     title = "Hotspot & Tethering",
                     subtitle = "Open Android USB tethering switch directly",
                     onClick = {
@@ -392,12 +393,10 @@ fun DiagnoseScreen(
                         }
                     }
                 )
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 54.dp),
-                    color = palette.hairline
-                )
+                HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.Tune,
+                    iconTint = palette.statusInfo,
                     title = "USB Preferences",
                     subtitle = "Keep 'Connected device' and select USB tethering",
                     onClick = {
@@ -406,12 +405,10 @@ fun DiagnoseScreen(
                         }
                     }
                 )
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 54.dp),
-                    color = palette.hairline
-                )
+                HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.SimCard,
+                    iconTint = palette.statusInfo,
                     title = "SIM & Mobile Data",
                     subtitle = "Ensure cellular data is active for carrier checks",
                     onClick = {
@@ -420,12 +417,10 @@ fun DiagnoseScreen(
                         }
                     }
                 )
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 54.dp),
-                    color = palette.hairline
-                )
+                HorizontalDivider(modifier = Modifier.padding(start = 52.dp), color = palette.hairline)
                 VaultListRow(
                     icon = Icons.Rounded.VpnKey,
+                    iconTint = palette.statusInfo,
                     title = "VPN Settings",
                     subtitle = "Check if Always-On VPN is blocking tethered packets",
                     onClick = {
@@ -460,8 +455,7 @@ private fun SignalRow(
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(iconBg)
-                .border(BorderStroke(1.dp, iconTint.copy(alpha = 0.22f)), RoundedCornerShape(10.dp)),
+                .background(iconBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(

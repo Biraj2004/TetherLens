@@ -25,12 +25,10 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.biraj.tetherlens.TetherLensUiState
 import dev.biraj.tetherlens.core.SettingsNavigator
+import dev.biraj.tetherlens.ui.components.CalmSegmentedBar
 import dev.biraj.tetherlens.ui.components.CenteredScreenHeader
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
 import dev.biraj.tetherlens.ui.components.SpecularStatusPill
@@ -88,6 +87,7 @@ fun BridgeScreen(
     }
 
     val modes = listOf("rndis" to "RNDIS (Universal)", "ncm" to "CDC-NCM (Modern)")
+    val selectedModeIndex = modes.indexOfFirst { it.first == uiState.preferredShizukuMode }.coerceAtLeast(0)
 
     LazyColumn(
         modifier = Modifier
@@ -112,7 +112,6 @@ fun BridgeScreen(
             VaultSectionHeader("Optional Shizuku Fallback")
         }
 
-        // Optional Shizuku Recovery Card
         item {
             SpecularGlassCard(elevated = true) {
                 Row(
@@ -127,7 +126,7 @@ fun BridgeScreen(
                         Icon(
                             imageVector = Icons.Rounded.AutoFixHigh,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
@@ -152,10 +151,9 @@ fun BridgeScreen(
 
                 Spacer(Modifier.height(12.dp))
 
-                // Non-destructive Safety Callout
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (palette.isDark) Color(0xFF102420) else Color(0xFFF0FAF5),
+                    shape = RoundedCornerShape(12.dp),
+                    color = palette.statusActiveBg,
                     border = BorderStroke(1.dp, palette.statusActive.copy(alpha = 0.24f))
                 ) {
                     Row(
@@ -181,27 +179,11 @@ fun BridgeScreen(
 
                 Spacer(Modifier.height(12.dp))
 
-                // Segmented USB mode selector (never breaks or overflows on compact phones)
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    modes.forEachIndexed { index, (modeKey, modeLabel) ->
-                        SegmentedButton(
-                            selected = uiState.preferredShizukuMode == modeKey,
-                            onClick = { onSelectPreferredMode(modeKey) },
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = modes.size
-                            ),
-                            label = {
-                                Text(
-                                    text = modeLabel,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
-                    }
-                }
+                CalmSegmentedBar(
+                    options = modes.map { it.second },
+                    selectedIndex = selectedModeIndex,
+                    onSelect = { idx -> onSelectPreferredMode(modes[idx].first) }
+                )
 
                 Spacer(Modifier.height(12.dp))
 
@@ -212,10 +194,15 @@ fun BridgeScreen(
                     val primaryModifier = Modifier
                         .weight(1f)
                         .tactilePressScale()
+                    val btnColors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = Color.White
+                    )
                     if (!shizuku.isInstalled || !shizuku.isBinderAlive) {
                         Button(
                             onClick = { SettingsNavigator.openShizukuOrStore(context) },
-                            shape = RoundedCornerShape(14.dp),
+                            colors = btnColors,
+                            shape = RoundedCornerShape(12.dp),
                             modifier = primaryModifier
                         ) {
                             Text(
@@ -228,7 +215,8 @@ fun BridgeScreen(
                     } else if (!shizuku.hasPermission) {
                         Button(
                             onClick = onRequestShizukuPermission,
-                            shape = RoundedCornerShape(14.dp),
+                            colors = btnColors,
+                            shape = RoundedCornerShape(12.dp),
                             modifier = primaryModifier
                         ) {
                             Text(
@@ -242,7 +230,8 @@ fun BridgeScreen(
                         Button(
                             onClick = { onTriggerShizukuSwitch(uiState.preferredShizukuMode) },
                             enabled = !shizuku.isExecuting,
-                            shape = RoundedCornerShape(14.dp),
+                            colors = btnColors,
+                            shape = RoundedCornerShape(12.dp),
                             modifier = primaryModifier
                         ) {
                             Text(
@@ -260,7 +249,7 @@ fun BridgeScreen(
 
                     OutlinedButton(
                         onClick = { SettingsNavigator.openDeveloperOptions(context) },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, palette.bezelRim),
                         modifier = Modifier
                             .weight(1f)
@@ -268,6 +257,7 @@ fun BridgeScreen(
                     ) {
                         Text(
                             text = "Dev Options",
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
@@ -280,18 +270,16 @@ fun BridgeScreen(
                     Text(
                         text = msg,
                         style = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
-                        color = MaterialTheme.colorScheme.primary
+                        color = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
                     )
                 }
             }
         }
 
         item {
-            Spacer(Modifier.height(2.dp))
             VaultSectionHeader("Zero-PII Snapshot Export")
         }
 
-        // Export Zero-PII Report
         item {
             SpecularGlassCard {
                 Text(
@@ -319,7 +307,11 @@ fun BridgeScreen(
                                 onShowMessage("Zero-PII diagnostic report copied.")
                             }
                         },
-                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
                             .tactilePressScale()
@@ -338,15 +330,25 @@ fun BridgeScreen(
                             }
                             context.startActivity(Intent.createChooser(share, "Share diagnostic report"))
                         },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, palette.bezelRim),
                         modifier = Modifier
                             .weight(1f)
                             .tactilePressScale()
                     ) {
-                        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(
+                            Icons.Rounded.Share,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
                         Spacer(Modifier.width(6.dp))
-                        Text("Share", maxLines = 1, softWrap = false)
+                        Text(
+                            text = "Share",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
             }
