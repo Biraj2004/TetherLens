@@ -98,9 +98,10 @@ cd TetherLens
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-### Automated Releases & Patch Versioning
-- Pushing a semantic version tag (`v1.0.0`, `v1.0.1`, ...) triggers [`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml), running unit tests, Android Lint, building universal/unsigned/debug APKs plus `SHA256SUMS.txt`, and publishing the GitHub Release automatically.
-- Triggering [`.github/workflows/bump-patch-release.yml`](./.github/workflows/bump-patch-release.yml) increments the patch version automatically, updates Gradle version metadata, and tags the next release.
+### Automated Releases & Dynamic Patch Versioning
+- **Path-Filtered CI ([`.github/workflows/android-ci.yml`](./.github/workflows/android-ci.yml)):** Runs Android unit tests, lint, APKs, and Play Store `.aab` verification on `main` pushes/PRs **only when Android code changes** (`app/**`, Gradle configs) so documentation, `README.md`, and `docs/` website edits never trigger unnecessary Android CI builds.
+- **Tag-Triggered Releases ([`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml)):** Triggered by `v*.*.*` tags (`v1.0.3`, `v1.0.4`, ...) to test, lint, build signed universal/unsigned/debug APKs + Play Store `.aab` + `SHA256SUMS.txt`, and publish GitHub Releases automatically.
+- **Dynamic Patch Bumpers ([`.github/workflows/bump-patch-release.yml`](./.github/workflows/bump-patch-release.yml) & [`scripts/bump-patch-version.ps1`](./scripts/bump-patch-version.ps1)):** Dynamically compute the next patch version from the latest semantic tag + `build.gradle.kts`, update Gradle + `docs/index.html` + `docs/sitemap.xml`, commit `[skip ci]`, and tag cleanly.
 
 ---
 

@@ -314,7 +314,9 @@ fun InfoScreen(
 
     activeLegalDoc?.let { doc ->
         ModalBottomSheet(
-            onDismissRequest = { activeLegalDoc = null }
+            onDismissRequest = { activeLegalDoc = null },
+            containerColor = palette.glassSurfaceElevated,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ) {
             Column(
                 modifier = Modifier

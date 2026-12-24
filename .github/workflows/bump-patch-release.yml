@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_notes_hint:
-        description: Optional short summary for CHANGELOG
+        description: Optional short summary for tag annotation
         required: false
         default: Maintenance and diagnostic refinements
 
@@ -20,34 +20,49 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Compute next patch version
+      - name: Compute next patch version dynamically
         id: ver
         run: |
           LATEST_TAG=$(git tag -l 'v*.*.*' --sort=-v:refname | head -n 1)
-          if [[ -z "$LATEST_TAG" ]]; then
-            NEXT_VER="1.0.0"
-          else
-            RAW="${LATEST_TAG#v}"
-            IFS='.' read -r MAJOR MINOR PATCH <<< "$RAW"
-            NEXT_VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
-          fi
-          IFS='.' read -r MJ MN PT <<< "$NEXT_VER"
-          NEXT_CODE=$((MJ * 10000 + MN * 100 + PT))
+          GRADLE_VER=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          BASE_VER="${LATEST_TAG#v}"
+
+          # Choose the highest semantic version between latest git tag and build.gradle.kts
+          HIGHEST=$(printf '%s\n%s\n' "${BASE_VER:-0.0.0}" "${GRADLE_VER:-0.0.0}" | sort -V | tail -n 1)
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$HIGHEST"
+          NEXT_VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
+          NEXT_CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH + 1))
+
           echo "version=${NEXT_VER}" >> "$GITHUB_OUTPUT"
           echo "tag=v${NEXT_VER}" >> "$GITHUB_OUTPUT"
           echo "code=${NEXT_CODE}" >> "$GITHUB_OUTPUT"
 
-      - name: Update versionName and versionCode
+      - name: Update Gradle & docs metadata dynamically
         run: |
-          sed -i "s/versionCode = [0-9]\+/versionCode = ${{ steps.ver.outputs.code }}/" app/build.gradle.kts
-          sed -i "s/versionName = \"[^\"]\+\"/versionName = \"${{ steps.ver.outputs.version }}\"/" app/build.gradle.kts
+          VER="${{ steps.ver.outputs.version }}"
+          TAG="${{ steps.ver.outputs.tag }}"
+          CODE="${{ steps.ver.outputs.code }}"
+          TODAY=$(date -u +%Y-%m-%d)
 
-      - name: Commit version bump and push tag
+          sed -i "s/versionCode = [0-9]\+/versionCode = ${CODE}/" app/build.gradle.kts
+          sed -i "s/versionName = \"[^\"]\+\"/versionName = \"${VER}\"/" app/build.gradle.kts
+
+          if [ -f docs/index.html ]; then
+            sed -i -E "s/\"softwareVersion\": \"[0-9]+\.[0-9]+\.[0-9]+\"/\"softwareVersion\": \"${VER}\"/g" docs/index.html
+            sed -i -E "s/>v[0-9]+\.[0-9]+\.[0-9]+<\/span>/>${TAG}<\/span>/g" docs/index.html
+            sed -i -E "s/Latest Release \(v[0-9]+\.[0-9]+\.[0-9]+\)/Latest Release (${TAG})/g" docs/index.html
+          fi
+
+          if [ -f docs/sitemap.xml ]; then
+            sed -i -E "s/<lastmod>[0-9]{4}-[0-9]{2}-[0-9]{2}<\/lastmod>/<lastmod>${TODAY}<\/lastmod>/g" docs/sitemap.xml
+          fi
+
+      - name: Commit dynamic version bump and push release tag
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/build.gradle.kts
-          git commit -m "chore(release): bump version to ${{ steps.ver.outputs.tag }}" || true
+          git add app/build.gradle.kts docs/index.html docs/sitemap.xml
+          git commit -m "chore(release): bump version to ${{ steps.ver.outputs.tag }} [skip ci]" || true
           git push origin HEAD:main
-          git tag -a "${{ steps.ver.outputs.tag }}" -m "TetherLens ${{ steps.ver.outputs.tag }} — ${{ inputs.release_notes_hint }}"
+          git tag -a "${{ steps.ver.outputs.tag }}" -m "TetherLens ${{ steps.ver.outputs.tag }} - ${{ inputs.release_notes_hint }}"
           git push origin "${{ steps.ver.outputs.tag }}"

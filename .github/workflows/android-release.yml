@@ -1,19 +1,20 @@
-name: Android CI & Release
+name: Android Release
 
 on:
   push:
-    branches: [main]
     tags:
       - 'v*.*.*'
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Optional tag or version label for manual release build
+        required: false
 
 permissions:
   contents: write
 
 jobs:
-  build-and-verify:
+  build-and-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -32,24 +33,27 @@ jobs:
       - name: Run unit tests and Android lint
         run: ./gradlew testDebugUnitTest lintDebug --no-daemon
 
-      - name: Build Debug and Release APKs
-        run: ./gradlew assembleDebug assembleRelease --no-daemon
+      - name: Build Debug APK, Release APK, and Play Bundle (.aab)
+        run: ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
 
       - name: Determine release version & sign universal APK
         id: pkg
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF#refs/tags/}"
+          elif [[ -n "${{ github.event.inputs.tag }}" ]]; then
+            VERSION="${{ github.event.inputs.tag }}"
+            [[ "$VERSION" != v* ]] && VERSION="v${VERSION}"
           else
-            VERSION="v$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)-ci-${GITHUB_RUN_NUMBER}"
+            VERSION="v$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)"
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk "dist/TetherLens-${VERSION}-debug.apk"
           cp app/build/outputs/apk/release/app-release-unsigned.apk "dist/TetherLens-${VERSION}-release-unsigned.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "dist/TetherLens-${VERSION}.aab"
 
-          # Produce a directly installable universal release APK signed with CI or configured keystore
           BUILD_TOOLS_DIR="$(find "${ANDROID_HOME}/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)"
           if [[ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]]; then
             echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > release.jks
@@ -75,12 +79,12 @@ jobs:
             rm -f ci-ephemeral.jks
           fi
 
-          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          (cd dist && sha256sum *.apk *.aab > SHA256SUMS.txt)
 
       - name: Upload CI build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: tetherlens-apks-${{ steps.pkg.outputs.version }}
+          name: tetherlens-release-${{ steps.pkg.outputs.version }}
           path: dist/*
 
       - name: Publish GitHub Release
@@ -92,19 +96,21 @@ jobs:
           generate_release_notes: true
           body: |
             ## TetherLens ${{ steps.pkg.outputs.version }}
-            USB Tethering Root-Cause Diagnostics & Recovery for Android (Compose + Material 3 + Navigation 3).
+            USB Tethering Root-Cause Diagnostics & Recovery for Android (Jetpack Compose + Material 3 + Navigation 3).
 
             ### Included Release Assets
-            - `TetherLens-${{ steps.pkg.outputs.version }}-universal.apk` — Ready-to-install minified APK (R8 enabled).
-            - `TetherLens-${{ steps.pkg.outputs.version }}-release-unsigned.apk` — Reproducible unsigned release APK (for F-Droid / custom signing).
-            - `TetherLens-${{ steps.pkg.outputs.version }}-debug.apk` — Debug build.
-            - `SHA256SUMS.txt` — SHA-256 verification checksums.
+            - `TetherLens-${{ steps.pkg.outputs.version }}-universal.apk` (Signed minified universal APK with R8)
+            - `TetherLens-${{ steps.pkg.outputs.version }}-release-unsigned.apk` (Reproducible unsigned APK for F-Droid / custom signing)
+            - `TetherLens-${{ steps.pkg.outputs.version }}.aab` (Android App Bundle ready for Google Play Console signing)
+            - `TetherLens-${{ steps.pkg.outputs.version }}-debug.apk` (Debug build)
+            - `SHA256SUMS.txt` (SHA-256 verification checksums)
 
             ### Highlights
             - 100% offline (`NO INTERNET permission`), zero telemetry, no root required.
             - Live `USB_STATE` & `rndis0`/`usb0` interface diagnostics + OEM-aware Settings shortcuts.
-            - Granular Phone (Vivo, OPPO/Realme/OnePlus, Samsung, Xiaomi, Pixel) & Windows/macOS sequential checklists.
+            - Sequential Phone (Vivo, OPPO/OnePlus, Samsung, Xiaomi, Pixel) & Windows/macOS checklists + optional Windows ADB companion script.
             - Optional non-root Shizuku bridge (`svc usb setFunctions rndis/ncm`) for Android builds whose Settings UI stalls.
           files: |
             dist/*.apk
+            dist/*.aab
             dist/SHA256SUMS.txt

@@ -2,6 +2,14 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [1.0.4] - 2026-12-24
+### Added
+- **Strict Path-Filtered Android CI & Release Workflows:** Split Android CI ([`.github/workflows/android-ci.yml`](./.github/workflows/android-ci.yml)) to run only on Android code changes (`app/**`, Gradle files) so website, README, and docs updates never trigger Android CI, while keeping tag releases ([`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml)) publishing universal/unsigned/debug APKs, Play Store `.aab`, and `SHA256SUMS.txt`.
+- **Dynamic Rule-Based Patch Version Bumper:** Added [`scripts/bump-patch-version.ps1`](./scripts/bump-patch-version.ps1) and upgraded [`.github/workflows/bump-patch-release.yml`](./.github/workflows/bump-patch-release.yml) to compute next semantic versions dynamically and sync `app/build.gradle.kts`, `docs/index.html`, and `docs/sitemap.xml`.
+
+### Fixed
+- **Edge-to-Edge Status Bar Scrim, Bottom Sheet & Unified Cobalt Tokens:** Added a subtle top status-bar fade scrim in `MainActivity.kt` so scrolling list cards never clash with status bar clock/battery icons, styled `ModalBottomSheet` (`InfoScreen`) and custom `Snackbar` to match Light & Dark Reflection surfaces, avoided duplicate Android 13+ system copy snackbars, and unified `SegmentedButton` / `FilterChip` / `NavigationBar` active indicators on Cobalt Blue (`#1652E6` / `#7AA7FF`).
+
 ## [1.0.3] - 2026-12-24
 ### Changed
 - **Bitwarden-Inspired Calm UI Redesign (Android):** Upgraded `DiagnoseScreen`, `GuidesScreen`, `BridgeScreen`, and `InfoScreen` with shared Double-Bezel vault trays, outside uppercase section headers, grouped full-width icon rows with clear plain-English copy + underlying technical flags, centered screen headers, tactile button press physics, and compact single-line pill safety (`maxLines = 1`).

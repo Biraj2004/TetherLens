@@ -315,7 +315,9 @@ fun BridgeScreen(
                             val report = onBuildReport()
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("TetherLens Report", report))
-                            onShowMessage("Zero-PII diagnostic report copied.")
+                            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+                                onShowMessage("Zero-PII diagnostic report copied.")
+                            }
                         },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
