@@ -6,7 +6,7 @@ A plaintext, auditable, rule-based Windows 10/11 diagnostic and recovery compani
 
 ## Two Ways to Run It
 
-### 1. Rule-Based Windows Repair (Default — No Developer Options, No ADB)
+### 1. Rule-Based Windows Repair (Default - No Developer Options, No ADB)
 Run `Win_Fix_And_Enable_USB_Tethering.bat` (or pass `--auto`) to repair the Windows PC side safely without enabling Developer Options on your phone:
 1. **System Services:** Ensures `PlugPlay`, `DeviceInstall`, `DsmSvc`, `Dhcp`, `NlaSvc`, `netprofm`, and `nsi` are enabled and started.
 2. **USB Power Rules:** Disables USB Selective Suspend on AC & DC schemes so hubs do not drop enumeration.
@@ -24,7 +24,7 @@ Win_Fix_And_Enable_USB_Tethering.bat --adb
 It detects your phone model & Android version, displays current `svc usb getFunctions` state, and **asks interactively** what you want to run:
 - `[A]` Trigger temporary USB Tethering (`rndis` with automatic `ncm` fallback) + bind Windows adapter
 - `[B]` Trigger `CDC-NCM` directly (`svc usb setFunctions ncm`)
-- `[C]` **Inspect Only** (read-only `sys.usb.config` & connectivity tethering flags — zero changes)
+- `[C]` **Inspect Only** (read-only `sys.usb.config` & connectivity tethering flags - zero changes)
 - `[D]` Restore safe `MTP` default
 - `[Q]` Cancel without changes
 

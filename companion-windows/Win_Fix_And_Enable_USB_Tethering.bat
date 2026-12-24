@@ -662,7 +662,7 @@ function Start-LiveUsbTetherMonitor {
     param([int]$Seconds = 45)
     Write-Host ''
     Write-Host $dividerLight -ForegroundColor Gray
-    Write-Host " [WATCH] Live USB Tethering Monitor (${Seconds}s) — Toggle 'USB tethering' ON on your phone now!" -ForegroundColor Cyan
+    Write-Host " [WATCH] Live USB Tethering Monitor (${Seconds}s) - Toggle 'USB tethering' ON on your phone now!" -ForegroundColor Cyan
     Write-Host '         (Works with ANY phone without ADB. Watching for RNDIS / CDC-NCM / Apple USB arrival...)' -ForegroundColor White
     Write-Host $dividerLight -ForegroundColor Gray
 

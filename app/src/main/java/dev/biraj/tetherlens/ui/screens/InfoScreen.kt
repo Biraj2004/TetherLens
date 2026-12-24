@@ -311,7 +311,7 @@ fun InfoScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${Build.MANUFACTURER} ${Build.MODEL} | Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+                    text = "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\nDetected Playbook: ${dev.biraj.tetherlens.model.GuideContent.detectDefaultBrand(Build.MANUFACTURER).displayName}",
                     style = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
                     color = MaterialTheme.colorScheme.onSurface
                 )

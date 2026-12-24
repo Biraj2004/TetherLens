@@ -2,6 +2,17 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [1.0.7] - 2026-12-24
+### Added
+- **Local Release Staging & Maintainer Context (`scripts/build-local-release.ps1` + `AGENT_CONTEXT.md`):** Added git-ignored `local-builds/` staging generating all 4 dynamic maintainer artifacts (`universal.apk`, `release-unsigned.apk`, `debug.apk`, `.aab`, plus `SHA256SUMS.txt`) and added [`AGENT_CONTEXT.md`](./AGENT_CONTEXT.md) capturing architecture, OEM routing, and CI rules without hardcoded values.
+
+### Changed
+- **Minimal Public Releases:** Restricted `.github/workflows/android-release.yml` and past GitHub Releases to publish only end-user APKs (`universal.apk`, `release-unsigned.apk`, `SHA256SUMS.txt`), keeping `.aab` and `-debug.apk` strictly local/owner-managed and removing Play Store submission notes from public `README.md` and website FAQs.
+
+### Fixed
+- **OEM-Native Android Settings Routing (`SettingsNavigator.kt` + `AndroidManifest.xml`):** Replaced generic `ACTION_DATA_ROAMING_SETTINGS` primary routing with OEM-aware intent resolution (`android.settings.MOBILE_NETWORK_LIST` / `VIVO_TETHER_SETTINGS` / ColorOS / One UI / HyperOS targets + expanded `<queries>` declarations) so SIM & Mobile Data and Hotspot & Tethering open the manufacturer's native OS screens cleanly.
+- **Dynamic Labeling & Unit Coverage:** Aligned `UsbTetherAnalyzer` tab copy with `Guides -> Laptop / PC`, added detected OEM profile readout to `InfoScreen`, expanded `UsbTetherAnalyzerTest` to 10 passing JVM tests covering OEM intent ordering and PII scrubbing, and updated [architecture.svg](./assets/architecture.svg) & [README.md](./README.md).
+
 ## [1.0.6] - 2026-12-24
 ### Changed
 - **Instant 0ms Tab Switching:** Disabled slide/fade `NavDisplay` animations (`EnterTransition.None togetherWith ExitTransition.None`) and redundant top-level re-stacking so switching between `Diagnose`, `Guides`, `Bridge`, and `Info` is instantaneous.

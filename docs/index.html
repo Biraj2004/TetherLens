@@ -56,7 +56,7 @@
         "name": "TetherLens",
         "operatingSystem": "Android 8.0+",
         "applicationCategory": "UtilitiesApplication",
-        "softwareVersion": "1.0.6",
+        "softwareVersion": "1.0.7",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://biraj2004.github.io/TetherLens/",
         "downloadUrl": "https://github.com/Biraj2004/TetherLens/releases/latest",
@@ -180,7 +180,7 @@
       <a id="brandTopLink" href="#top" aria-label="Scroll to top of TetherLens" class="flex shrink-0 items-center gap-2.5 text-ink no-underline transition-opacity hover:opacity-80">
         <img src="./android-chrome-192x192.png" alt="TetherLens icon" width="34" height="34" class="h-8 w-8 rounded-xl sm:h-9 sm:w-9" />
         <span class="whitespace-nowrap text-sm font-semibold tracking-tight sm:text-base">TetherLens</span>
-        <span class="hidden rounded-full border border-slate-900/[0.08] bg-white/90 px-2 py-0.5 font-mono text-[11px] font-medium text-ink-muted lg:inline-block">v1.0.6</span>
+        <span class="hidden rounded-full border border-slate-900/[0.08] bg-white/90 px-2 py-0.5 font-mono text-[11px] font-medium text-ink-muted lg:inline-block">v1.0.7</span>
       </a>
 
       <nav aria-label="Primary Navigation" class="hidden items-center gap-0.5 text-[13px] font-medium text-ink-secondary md:flex lg:gap-1 lg:text-sm">
@@ -538,7 +538,7 @@
               <div>
                 <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-700/15">
                   <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
-                  Play Store &amp; F-Droid Ready
+                  Offline &amp; Auditable Source
                 </span>
                 <h3 class="mt-4 text-2xl font-semibold tracking-tight text-ink">Provably offline Android APK</h3>
                 <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
@@ -688,11 +688,11 @@
 
           <details class="faq-item bezel-outer-sm group">
             <summary class="bezel-inner-sm flex list-none items-center justify-between gap-4 p-5 text-left">
-              <span class="text-sm font-semibold text-ink sm:text-base">Is TetherLens ready for Google Play Store and F-Droid privacy rules?</span>
+              <span class="text-sm font-semibold text-ink sm:text-base">How can I verify that TetherLens is 100% offline with zero telemetry?</span>
               <svg class="faq-chevron h-4 w-4 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
             <div class="px-5 pb-4 pt-2 text-sm leading-relaxed text-ink-secondary">
-              Yes. TetherLens compiles to <code class="font-mono text-xs text-ink">targetSdk 36</code> cleanly as both signed APK and Play Store App Bundle (<code class="font-mono text-xs text-ink">.aab</code>), omits <code class="font-mono text-xs text-ink">INTERNET</code> permission, declares zero data collected or shared, and exposes its full Apache-2.0 source and legal documents transparently.
+              TetherLens omits <code class="font-mono text-xs text-ink">android.permission.INTERNET</code> at the Android manifest level, disables cloud backups (<code class="font-mono text-xs text-ink">allowBackup=false</code>), and publishes reproducible unsigned release APKs alongside <code class="font-mono text-xs text-ink">SHA256SUMS.txt</code> checksums under Apache-2.0.
             </div>
           </details>
         </div>
@@ -715,7 +715,7 @@
                 <div class="mt-6 flex flex-wrap items-center gap-3.5">
                   <a href="https://github.com/Biraj2004/TetherLens/releases/latest" target="_blank" rel="noopener noreferrer"
                      class="btn-pill group inline-flex items-center gap-3 rounded-full bg-accent py-2 pl-6 pr-2 text-sm font-medium text-white hover:bg-accent-hover">
-                    <span>Latest Release (v1.0.6)</span>
+                    <span>Latest Release (v1.0.7)</span>
                     <span class="btn-icon-nest inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white">
                       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M7 17L17 7" />

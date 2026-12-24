@@ -57,7 +57,7 @@ Most guides blame missing laptop drivers. In reality, on modern Android (includi
 | Screen / Capability | Privilege Needed | Description |
 | :--- | :--- | :--- |
 | **Diagnose Screen** | Standard App (No Special Perm) | Reads sticky `android.hardware.usb.action.USB_STATE` (`connected`, `configured`, `mtp`, `rndis`, `ncm`), kernel network interfaces (`rndis0`, `usb0`, IPv4/IPv6, MTU), and upstream Cellular / Wi-Fi / VPN state with a 6-scenario Root-Cause Verdict engine. |
-| **One-Tap System Shortcuts** | Standard App (No Special Perm) | OEM-safe Intent jumps straight to **USB Preferences**, **Tethering Settings**, **SIM & Mobile Data**, **VPN Settings**, and **Developer Options**. |
+| **One-Tap Native OS Shortcuts** | Standard App (No Special Perm) | OEM-aware Intent routing (`Vivo OriginOS`, `OPPO/OnePlus ColorOS`, `Samsung One UI`, `Xiaomi HyperOS`, `Pixel`) directly to native **Hotspot & Tethering**, **USB Preferences**, **SIM & Mobile Network** (`MOBILE_NETWORK_LIST`), **VPN**, and **Developer Options**. |
 | **Checkable Sequential Guides** | Standard App (No Special Perm) | Tailored phone checklists (*Vivo/iQOO, OPPO/Realme/OnePlus, Samsung, Xiaomi/HyperOS, Pixel/Stock*) plus Windows 10/11 and macOS checklists. |
 | **Optional Shizuku Bridge** | Optional Shizuku (No Root) | For phones whose Settings UI ignores the USB tethering switch, an optional [Shizuku](https://shizuku.rikka.app/) `UID 2000` user service switches USB to `rndis` or `ncm` with one tap via a strict allow-list (`rndis`, `ncm`, `mtp`, reset). |
 | **In-App Info & Legal Screen** | Standard App (No Special Perm) | Centered app identity, Privacy Policy, Terms of Use, Apache-2.0 License viewer, Developer profile links, and Upstream & Open-Source credits. |
@@ -83,13 +83,6 @@ Pair TetherLens with [`companion-windows/Win_Fix_And_Enable_USB_Tethering.bat`](
 
 ---
 
-## Play Store & F-Droid Readiness
-
-- Compiles cleanly to both signed APK and Play Store Android App Bundle (`./gradlew bundleRelease`, `targetSdk 36`).
-- Audited against Google Play Data Safety & privacy requirements in [`PLAY_STORE_CHECKLIST.md`](./PLAY_STORE_CHECKLIST.md).
-
----
-
 ## Building from Source
 
 ```bash
@@ -98,10 +91,11 @@ cd TetherLens
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-### Automated Releases & Dynamic Patch Versioning
-- **Path-Filtered CI ([`.github/workflows/android-ci.yml`](./.github/workflows/android-ci.yml)):** Runs Android unit tests, lint, APKs, and Play Store `.aab` verification on `main` pushes/PRs **only when Android code changes** (`app/**`, Gradle configs) so documentation, `README.md`, and `docs/` website edits never trigger unnecessary Android CI builds.
-- **Tag-Triggered Releases ([`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml)):** Triggered by `v*.*.*` tags (`v1.0.3`, `v1.0.4`, ...) to test, lint, build signed universal/unsigned/debug APKs + Play Store `.aab` + `SHA256SUMS.txt`, and publish GitHub Releases automatically.
-- **Dynamic Patch Bumpers ([`.github/workflows/bump-patch-release.yml`](./.github/workflows/bump-patch-release.yml) & [`scripts/bump-patch-version.ps1`](./scripts/bump-patch-version.ps1)):** Dynamically compute the next patch version from the latest semantic tag + `build.gradle.kts`, update Gradle + `docs/index.html` + `docs/sitemap.xml`, commit `[skip ci]`, and tag cleanly.
+### Release Channels & Dynamic Versioning
+- **Path-Filtered CI ([`.github/workflows/android-ci.yml`](./.github/workflows/android-ci.yml)):** Runs Android unit tests and lint checks on `main` only when Android source or Gradle files change.
+- **Tag-Triggered Public Releases ([`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml)):** Builds and publishes public release APKs (`universal.apk`, `release-unsigned.apk`) plus `SHA256SUMS.txt` whenever a `v*.*.*` tag is pushed.
+- **Dynamic Version Bumpers ([`.github/workflows/bump-patch-release.yml`](./.github/workflows/bump-patch-release.yml) & [`scripts/bump-patch-version.ps1`](./scripts/bump-patch-version.ps1)):** Dynamically compute next semantic versions and sync Gradle and website metadata.
+- **Local Staging & Engineering Context:** See [`AGENT_CONTEXT.md`](./AGENT_CONTEXT.md) for maintainer context and git-ignored local build staging rules.
 
 ---
 

@@ -15,12 +15,14 @@ captures/
 *.keystore
 signing.properties
 
-# Outputs & logs
+# Outputs & local maintainer build staging
 *.apk
 *.aab
 *.ap_
 *.dex
 *.log
+local-builds/
+dist/
 
 # Node / Web build caches (docs)
 docs/node_modules/

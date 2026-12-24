@@ -74,7 +74,7 @@ object UsbTetherAnalyzer {
                 code = VerdictCode.TETHER_ACTIVE,
                 faultOwner = FaultOwner.NONE,
                 headline = "USB Tethering is active ($modeName)",
-                summary = "Your phone is broadcasting $modeName (${tetherIface?.name ?: "usb"}, $ipLabel). If your laptop still shows no adapter, follow the Laptop Steps tab (Windows 10 CDC-NCM or RNDIS driver).",
+                summary = "Your phone is broadcasting $modeName (${tetherIface?.name ?: "usb"}, $ipLabel). If your laptop still shows no adapter, open Guides -> Laptop / PC for Windows 10 CDC-NCM or RNDIS driver steps.",
                 primaryActionHint = "Verify adapter on laptop",
                 canOfferShizukuFix = false
             )
@@ -91,7 +91,7 @@ object UsbTetherAnalyzer {
                 faultOwner = FaultOwner.PHONE_OS,
                 headline = "Phone is in ${usb.activeGadgetLabel} mode (not tethering)",
                 summary = extra,
-                primaryActionHint = "Switch USB mode or use Phone Steps",
+                primaryActionHint = "Switch USB mode or follow Guides -> Phone Guide",
                 canOfferShizukuFix = true
             )
         }
