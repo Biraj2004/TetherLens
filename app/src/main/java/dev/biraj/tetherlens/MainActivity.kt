@@ -31,11 +31,13 @@ import dev.biraj.tetherlens.ui.components.LightReflectionBackdrop
 import dev.biraj.tetherlens.ui.navigation.BridgeRoute
 import dev.biraj.tetherlens.ui.navigation.DiagnoseRoute
 import dev.biraj.tetherlens.ui.navigation.GuidesRoute
+import dev.biraj.tetherlens.ui.navigation.InfoRoute
 import dev.biraj.tetherlens.ui.navigation.TOP_LEVEL_ROUTES
 import dev.biraj.tetherlens.ui.navigation.TopLevelBackStack
 import dev.biraj.tetherlens.ui.screens.BridgeScreen
 import dev.biraj.tetherlens.ui.screens.DiagnoseScreen
 import dev.biraj.tetherlens.ui.screens.GuidesScreen
+import dev.biraj.tetherlens.ui.screens.InfoScreen
 import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
 import dev.biraj.tetherlens.ui.theme.TetherLensTheme
 import kotlinx.coroutines.launch
@@ -67,12 +69,13 @@ class MainActivity : ComponentActivity() {
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
                         containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onBackground,
                         contentWindowInsets = WindowInsets.safeDrawing,
                         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                         bottomBar = {
                             Surface(
                                 color = palette.glassSurfaceElevated,
-                                border = BorderStroke(1.dp, palette.specularBottomBorder)
+                                border = BorderStroke(1.dp, palette.bezelRim)
                             ) {
                                 NavigationBar(
                                     containerColor = Color.Transparent,
@@ -140,6 +143,12 @@ class MainActivity : ComponentActivity() {
                                         onTriggerShizukuSwitch = viewModel::triggerShizukuSwitch,
                                         onSelectPreferredMode = viewModel::setPreferredShizukuMode,
                                         onBuildReport = viewModel::buildShareReport,
+                                        onShowMessage = showToast
+                                    )
+                                }
+                                entry<InfoRoute> {
+                                    InfoScreen(
+                                        contentPadding = innerPadding,
                                         onShowMessage = showToast
                                     )
                                 }

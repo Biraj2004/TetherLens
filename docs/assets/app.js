@@ -1,75 +1,150 @@
 (() => {
-  // Mobile navigation toggle
+  // Animated Mobile Glass Drawer & Hamburger-to-X morph
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileNav = document.getElementById('mobileNav');
-  if (mobileMenuBtn && mobileNav) {
-    mobileMenuBtn.addEventListener('click', () => {
-      const open = mobileNav.classList.toggle('hidden') === false;
-      mobileMenuBtn.setAttribute('aria-expanded', String(open));
-    });
-    mobileNav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        mobileNav.classList.add('hidden');
-        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  const burgerTop = document.getElementById('burgerTop');
+  const burgerMid = document.getElementById('burgerMid');
+  const burgerBot = document.getElementById('burgerBot');
+  const navLinks = document.querySelectorAll('.mobile-nav-link');
+  let menuOpen = false;
+
+  function setMenuState(open) {
+    if (!mobileNav || !mobileMenuBtn) return;
+    menuOpen = open;
+    mobileMenuBtn.setAttribute('aria-expanded', String(open));
+    mobileNav.setAttribute('aria-hidden', String(!open));
+
+    if (open) {
+      mobileNav.classList.remove('pointer-events-none', 'opacity-0');
+      mobileNav.classList.add('pointer-events-auto', 'opacity-100');
+      burgerTop?.classList.remove('-translate-y-[4px]');
+      burgerTop?.classList.add('rotate-45');
+      burgerMid?.classList.add('opacity-0');
+      burgerBot?.classList.remove('translate-y-[4px]');
+      burgerBot?.classList.add('-rotate-45');
+      navLinks.forEach((link) => {
+        link.classList.remove('translate-y-4', 'opacity-0');
+        link.classList.add('translate-y-0', 'opacity-100');
       });
-    });
+    } else {
+      mobileNav.classList.add('pointer-events-none', 'opacity-0');
+      mobileNav.classList.remove('pointer-events-auto', 'opacity-100');
+      burgerTop?.classList.add('-translate-y-[4px]');
+      burgerTop?.classList.remove('rotate-45');
+      burgerMid?.classList.remove('opacity-0');
+      burgerBot?.classList.add('translate-y-[4px]');
+      burgerBot?.classList.remove('-rotate-45');
+      navLinks.forEach((link) => {
+        link.classList.add('translate-y-4', 'opacity-0');
+        link.classList.remove('translate-y-0', 'opacity-100');
+      });
+    }
   }
 
-  // Live USB Wire Simulator
+  mobileMenuBtn?.addEventListener('click', () => setMenuState(!menuOpen));
+  navLinks.forEach((link) => link.addEventListener('click', () => setMenuState(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuOpen) setMenuState(false);
+  });
+
+  // Scroll Interpolation via IntersectionObserver
+  const revealNodes = document.querySelectorAll('.reveal-on-scroll');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+    );
+    revealNodes.forEach((node) => observer.observe(node));
+  } else {
+    revealNodes.forEach((node) => node.classList.add('is-visible'));
+  }
+
+  // Live USB Wire Console
   const simCardBody = document.getElementById('simCardBody');
   const simStuckBtn = document.getElementById('simStuckBtn');
   const simFixedBtn = document.getElementById('simFixedBtn');
+  const wireDot = document.getElementById('wireDot');
 
   function renderWire(mode) {
     if (!simCardBody) return;
     const isFixed = mode === 'fixed';
+
+    if (wireDot) {
+      wireDot.className = isFixed
+        ? 'h-2 w-2 rounded-full bg-emerald-600 transition-colors'
+        : 'h-2 w-2 rounded-full bg-amber-600 transition-colors';
+    }
+
     if (simStuckBtn && simFixedBtn) {
       simStuckBtn.className = isFixed
-        ? 'rounded-full px-3 py-1 text-slate-600 transition hover:text-slate-900'
-        : 'rounded-full bg-white px-3 py-1 text-amber-800 shadow-xs transition';
+        ? 'rounded-full px-3 py-1 text-ink-muted transition-colors hover:text-ink'
+        : 'rounded-full bg-white px-3 py-1 text-amber-800 ring-1 ring-slate-900/[0.06] transition-colors';
       simFixedBtn.className = isFixed
-        ? 'rounded-full bg-white px-3 py-1 text-emerald-700 shadow-xs transition'
-        : 'rounded-full px-3 py-1 text-slate-600 transition hover:text-slate-900';
+        ? 'rounded-full bg-white px-3 py-1 text-emerald-700 ring-1 ring-slate-900/[0.06] transition-colors'
+        : 'rounded-full px-3 py-1 text-ink-muted transition-colors hover:text-ink';
     }
 
     simCardBody.innerHTML = isFixed
       ? `
-        <div class="rounded-2xl border border-emerald-500/30 bg-emerald-50/80 p-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-emerald-800">Link Healthy</span>
-            <span class="font-mono text-xs font-semibold text-emerald-700">PID_600B • RNDIS</span>
+        <div class="rounded-2xl border border-emerald-700/15 bg-emerald-50/70 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-emerald-800">Link Healthy</span>
+            <span class="font-mono text-xs font-medium text-emerald-700 tabular-nums">PID_600B | RNDIS</span>
           </div>
-          <p class="mt-2 text-sm font-bold text-slate-900">USB Tethering is active (rndis0 UP)</p>
-          <p class="mt-1 text-xs text-slate-600">Windows auto-binds Remote NDIS based Internet Sharing Device with DHCP IP &amp; gateway.</p>
+          <p class="mt-2 text-sm font-semibold text-ink">USB tethering active on rndis0</p>
+          <p class="mt-1 text-xs leading-relaxed text-ink-secondary">Windows automatically binds Remote NDIS Internet Sharing Device with a valid DHCP lease and gateway.</p>
         </div>
         <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
-          <div class="rounded-xl border border-slate-200 bg-white/85 p-3">
-            <div class="text-[11px] text-slate-500">USB Interfaces</div>
-            <div class="mt-1 font-semibold text-emerald-700">Class E0/01/03</div>
+          <div class="rounded-xl border border-slate-900/[0.07] bg-paper p-3">
+            <div class="text-[11px] text-ink-muted">USB Descriptor</div>
+            <div class="mt-1 font-medium text-emerald-700">Class E0/01/03</div>
           </div>
-          <div class="rounded-xl border border-slate-200 bg-white/85 p-3">
-            <div class="text-[11px] text-slate-500">Windows NIC</div>
-            <div class="mt-1 font-semibold text-emerald-700">Ethernet UP</div>
+          <div class="rounded-xl border border-slate-900/[0.07] bg-paper p-3">
+            <div class="text-[11px] text-ink-muted">Windows Adapter</div>
+            <div class="mt-1 font-medium text-emerald-700">Ethernet UP</div>
+          </div>
+          <div class="rounded-xl border border-slate-900/[0.07] bg-paper p-3">
+            <div class="text-[11px] text-ink-muted">USB_STATE</div>
+            <div class="mt-1 font-medium text-ink">rndis=true</div>
+          </div>
+          <div class="rounded-xl border border-slate-900/[0.07] bg-paper p-3">
+            <div class="text-[11px] text-ink-muted">Local Gateway</div>
+            <div class="mt-1 font-medium text-ink tabular-nums">192.168.42.129</div>
           </div>
         </div>
       `
       : `
-        <div class="rounded-2xl border border-amber-500/30 bg-amber-50/85 p-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-800">Phone OS / Carrier Stall</span>
-            <span class="font-mono text-xs font-semibold text-amber-800">PID_6012 • MTP</span>
+        <div class="rounded-2xl border border-amber-700/15 bg-amber-50/75 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-amber-800">Phone OS / Carrier Stall</span>
+            <span class="font-mono text-xs font-medium text-amber-800 tabular-nums">PID_6012 | MTP</span>
           </div>
-          <p class="mt-2 text-sm font-bold text-slate-900">Phone stayed in MTP / Charging mode</p>
-          <p class="mt-1 text-xs text-slate-600">Android logged startTethering(), but kept sys.usb.config off RNDIS. Windows receives zero network descriptors.</p>
+          <p class="mt-2 text-sm font-semibold text-ink">Phone stayed in MTP / Charging mode</p>
+          <p class="mt-1 text-xs leading-relaxed text-ink-secondary">Android logged startTethering(), but left sys.usb.config off RNDIS. Windows receives zero network descriptors.</p>
         </div>
         <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
-          <div class="rounded-xl border border-slate-200 bg-white/85 p-3">
-            <div class="text-[11px] text-slate-500">USB Interfaces</div>
-            <div class="mt-1 font-semibold text-rose-700">06/01 MTP + CD</div>
+          <div class="rounded-xl border border-slate-900/[0.07] bg-paper p-3">
+            <div class="text-[11px] text-ink-muted">USB Descriptor</div>
+            <div class="mt-1 font-medium text-rose-700">06/01 MTP + CD</div>
           </div>
-          <div class="rounded-xl border border-slate-200 bg-white/85 p-3">
-            <div class="text-[11px] text-slate-500">Windows NIC</div>
-            <div class="mt-1 font-semibold text-slate-500">None emitted</div>
+          <div class="rounded-xl border border-slate-900/[0.07] bg-paper p-3">
+            <div class="text-[11px] text-ink-muted">Windows Adapter</div>
+            <div class="mt-1 font-medium text-ink-muted">None emitted</div>
+          </div>
+          <div class="rounded-xl border border-slate-900/[0.07] bg-paper p-3">
+            <div class="text-[11px] text-ink-muted">USB_STATE</div>
+            <div class="mt-1 font-medium text-amber-800">rndis=false</div>
+          </div>
+          <div class="rounded-xl border border-slate-900/[0.07] bg-paper p-3">
+            <div class="text-[11px] text-ink-muted">Carrier Config</div>
+            <div class="mt-1 font-medium text-ink">provisioningApp=[]</div>
           </div>
         </div>
       `;
@@ -79,49 +154,49 @@
   simFixedBtn?.addEventListener('click', () => renderWire('fixed'));
   renderWire('stuck');
 
-  // Interactive Troubleshooter
+  // Interactive Root-Cause Troubleshooter
   const symptoms = {
     mtp: {
-      badge: 'Phone OS / Carrier Entitlement',
-      badgeClass: 'bg-amber-100 text-amber-800',
-      title: 'Phone never switched its USB chip to RNDIS/NCM',
-      body: 'Your cable and Windows drivers are fine. On some Android 14–16 OEM builds (like OriginOS / Funtouch OS), tapping USB tethering stalls on carrier entitlement checks while leaving MTP active.',
+      badge: 'Layer 01 | Phone OS / Carrier Entitlement',
+      badgeClass: 'bg-amber-50 text-amber-800 ring-1 ring-amber-700/15',
+      title: 'Phone never switched its USB controller to RNDIS or NCM',
+      body: 'Your cable and Windows drivers are fine. On some Android 14 to 16 OEM builds (such as OriginOS or Funtouch OS), tapping USB tethering stalls on carrier entitlement checks while leaving MTP active.',
       steps: [
-        'Turn Mobile Data ON first, unplug the cable, unlock the phone, and plug back in WITHOUT tapping File Transfer.',
-        'Open USB Preferences and tap USB tethering directly under "Use USB for" (keep "USB controlled by" on Connected device).',
-        'If it still refuses to flip, install TetherLens + optional Shizuku (no root) to trigger RNDIS in 1 tap.'
+        'Enable Mobile Data first, unplug the USB cable, unlock the phone, and reconnect without tapping File Transfer.',
+        'Open USB Preferences and tap USB tethering under Use USB for (keep USB controlled by on Connected device).',
+        'If the switch still refuses to flip, install TetherLens with optional Shizuku (no root) to request RNDIS directly.'
       ]
     },
     role: {
-      badge: 'Expected USB Host Behavior',
-      badgeClass: 'bg-blue-100 text-blue-800',
-      title: '"USB controlled by" must stay on Connected device',
-      body: 'Switching "USB controlled by" to "This device" asks the phone to act as a USB OTG host. Windows and Mac laptop ports are host-only, so Android rejects the swap with "Could not switch".',
+      badge: 'Layer 02 | USB Host Role Negotiation',
+      badgeClass: 'bg-blue-50 text-accent ring-1 ring-blue-700/15',
+      title: '"USB controlled by" must remain on Connected device',
+      body: 'Selecting This device under USB controlled by asks the phone to act as a USB OTG host. Laptop USB ports are host-only, so Android rejects the swap with "Could not switch".',
       steps: [
-        'Leave "USB controlled by" set to Connected device.',
-        'Select "USB tethering" in the "Use USB for" list directly below it.',
-        'Verify TetherLens shows rndis=true or ncm=true.'
+        'Leave USB controlled by on Connected device.',
+        'Select USB tethering in the Use USB for list directly below it.',
+        'Confirm TetherLens reports rndis=true or ncm=true.'
       ]
     },
     win10ncm: {
-      badge: 'Windows 10 Build 19045 Driver Gap',
-      badgeClass: 'bg-teal-100 text-teal-800',
-      title: 'Generic CDC-NCM needs a 2-click inbox driver bind on Windows 10',
-      body: 'Microsoft commented out USB\\Class_02&SubClass_0d&Prot_00 in Windows 10 usbncm.inf, so phones using CDC-NCM appear with a yellow warning triangle.',
+      badge: 'Layer 03 | Windows 10 Build 19045 Driver Gap',
+      badgeClass: 'bg-teal-50 text-teal-800 ring-1 ring-teal-700/15',
+      title: 'Generic CDC-NCM requires binding UsbNcm Host Device on Windows 10',
+      body: 'Windows 10 Build 19045 comments out USB\\Class_02&SubClass_0d&Prot_00 in usbncm.inf, leaving phones that enumerate CDC-NCM with a yellow warning symbol in Device Manager.',
       steps: [
-        'Open Device Manager (devmgmt.msc) -> right-click the CDC NCM / Unknown device -> Update driver.',
-        'Choose Browse my computer -> Let me pick from a list -> Network adapters -> Microsoft.',
-        'Select "UsbNcm Host Device" (or run Win_Fix_And_Enable_USB_Tethering.bat).'
+        'Open Device Manager (devmgmt.msc), right-click CDC NCM or Unknown Device, and select Update driver.',
+        'Choose Browse my computer, then Let me pick from a list, then Network adapters, then Microsoft.',
+        'Select UsbNcm Host Device (or run Win_Fix_And_Enable_USB_Tethering.bat).'
       ]
     },
     nointernet: {
-      badge: 'Upstream / VPN / DHCP Routing',
-      badgeClass: 'bg-rose-100 text-rose-800',
-      title: 'Adapter is Up, but packets are blocked or missing DHCP',
-      body: 'Either the phone has no active cellular/Wi-Fi upstream, or a desktop/mobile VPN kill-switch (such as ExpressVPN Network Lock) is blocking the new USB subnet.',
+      badge: 'Layer 04 | Upstream, VPN & DHCP Routing',
+      badgeClass: 'bg-rose-50 text-rose-800 ring-1 ring-rose-700/15',
+      title: 'Network adapter is up, yet traffic is blocked or lacks DHCP',
+      body: 'Either the phone has no active mobile data or Wi-Fi upstream, or an active VPN kill-switch (for example ExpressVPN Network Lock) blocks the new USB subnet.',
       steps: [
-        'Confirm Mobile Data is enabled and working on the phone itself.',
-        'Temporarily pause any active VPN on both the phone and laptop.',
+        'Confirm Mobile Data or Wi-Fi browsing works directly on the phone.',
+        'Pause any active VPN or firewall kill-switch on both the phone and laptop.',
         'Run Win_Fix_And_Enable_USB_Tethering.bat (Option 3) to renew DHCP and ping the phone gateway.'
       ]
     }
@@ -133,19 +208,25 @@
   function renderSymptom(key) {
     const data = symptoms[key];
     if (!data || !symptomResult) return;
+
     symptomButtons.forEach((btn) => {
       const active = btn.getAttribute('data-symptom') === key;
       btn.className = active
-        ? 'symptom-btn rounded-2xl border border-blue-600 bg-blue-50/90 p-4 text-left transition'
-        : 'symptom-btn rounded-2xl border border-slate-200 bg-white/80 p-4 text-left transition hover:border-blue-300';
+        ? 'symptom-btn rounded-2xl border border-accent bg-blue-50/60 p-4 text-left transition-colors'
+        : 'symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-colors hover:bg-tray';
     });
 
     symptomResult.innerHTML = `
-      <span class="inline-block rounded-full px-3 py-1 text-xs font-bold ${data.badgeClass}">${data.badge}</span>
-      <h3 class="mt-3 text-lg font-extrabold text-slate-900">${data.title}</h3>
-      <p class="mt-2 text-sm leading-relaxed text-slate-600">${data.body}</p>
-      <ol class="mt-4 space-y-2 text-sm text-slate-800">
-        ${data.steps.map((s, idx) => `<li class="flex gap-2.5"><span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-800">${idx + 1}</span><span>${s}</span></li>`).join('')}
+      <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${data.badgeClass}">${data.badge}</span>
+      <h3 class="mt-3.5 text-lg font-semibold tracking-tight text-ink sm:text-xl">${data.title}</h3>
+      <p class="mt-2 text-sm leading-relaxed text-ink-secondary">${data.body}</p>
+      <ol class="mt-5 space-y-3 border-t border-slate-900/[0.06] pt-4 text-sm text-ink">
+        ${data.steps
+          .map(
+            (s, idx) =>
+              `<li class="flex items-start gap-3"><span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-mono text-[11px] font-medium text-ink ring-1 ring-slate-900/10">${idx + 1}</span><span class="text-ink-secondary">${s}</span></li>`
+          )
+          .join('')}
       </ol>
     `;
   }
@@ -155,25 +236,25 @@
   });
   renderSymptom('mtp');
 
-  // Granular Sequential Guides
+  // Granular Sequential Checklists
   const guidesData = {
     vivo: [
-      { n: '1', t: 'Unlock & Enable Mobile Data', d: 'OriginOS / Funtouch OS checks cellular entitlement before allowing RNDIS. Ensure SIM data is ON.' },
-      { n: '2', t: 'Skip "File Transfer" Popup', d: 'Unplug and replug the USB cable. Leave it on Charging only—tapping File Transfer locks Vivo onto MTP + virtual CD-ROM (PID_6012).' },
-      { n: '3', t: 'Keep "Connected device" Selected', d: 'In USB Preferences, keep host control on Connected device and select USB tethering under Use USB for.' },
-      { n: '4', t: 'Optional Shizuku Fallback', d: 'If Android 16 carrier config still ignores the toggle, enable Shizuku (Wireless Debugging, no root) inside TetherLens for 1-tap RNDIS.' }
+      { n: '01', t: 'Unlock Phone and Enable Mobile Data', d: 'OriginOS and Funtouch OS verify carrier entitlement before enabling RNDIS. Make sure SIM data is active.' },
+      { n: '02', t: 'Ignore the File Transfer Popup', d: 'Unplug and replug the USB cable while unlocked. Tapping File Transfer locks Vivo onto MTP plus virtual CD-ROM (PID_6012).' },
+      { n: '03', t: 'Keep Connected Device Selected', d: 'In USB Preferences, keep host control on Connected device and select USB tethering under Use USB for.' },
+      { n: '04', t: 'Optional Shizuku Fallback', d: 'If Android 16 carrier configuration still ignores the toggle, pair optional Shizuku (no root) inside TetherLens for 1-tap RNDIS.' }
     ],
     android: [
-      { n: '1', t: 'Disable Conflicting Hotspots', d: 'Turn off Wi-Fi Hotspot / Wi-Fi Direct before enabling USB tethering on ColorOS, One UI, or HyperOS.' },
-      { n: '2', t: 'Use Motherboard / Direct USB Port', d: 'Avoid passive unpowered USB hubs during RNDIS/NCM enumeration.' },
-      { n: '3', t: 'Verify in TetherLens Diagnose', d: 'Confirm USB_STATE shows rndis=true or ncm=true and rndis0/usb0 has an IP before checking PC settings.' },
-      { n: '4', t: 'Pause Phone VPN Temporarily', d: 'Always-on VPN profiles on Android can block tethered downstream forwarding.' }
+      { n: '01', t: 'Turn Off Conflicting Hotspots', d: 'Disable Wi-Fi Hotspot or Wi-Fi Direct first on One UI, ColorOS, or HyperOS so the tether interface can initialize cleanly.' },
+      { n: '02', t: 'Use a Direct Motherboard USB Port', d: 'Avoid passive unpowered USB hubs when enumerating RNDIS or CDC-NCM descriptors.' },
+      { n: '03', t: 'Verify in TetherLens Diagnose', d: 'Confirm USB_STATE displays rndis=true or ncm=true and an active interface before editing PC network adapters.' },
+      { n: '04', t: 'Pause Always-On Phone VPN', d: 'Android VPN profiles with block-without-VPN rules can drop tethered downstream traffic.' }
     ],
     windows: [
-      { n: '1', t: 'Confirm Phone Switched Out of MTP', d: 'Windows cannot create an adapter if Device Manager only sees Portable Devices (MTP). Check TetherLens first.' },
-      { n: '2', t: 'Run Rule-Based Recovery (.bat)', d: 'Run Win_Fix_And_Enable_USB_Tethering.bat to start PlugPlay, DeviceInstall, DsmSvc, Dhcp and disable USB Selective Suspend.' },
-      { n: '3', t: 'Bind UsbNcm on Windows 10', d: 'If Device Manager shows an Unknown CDC NCM device, pick Microsoft -> UsbNcm Host Device manually.' },
-      { n: '4', t: 'Check VPN Network Lock', d: 'Temporarily disconnect ExpressVPN / PIA kill-switches or refresh adapters inside multi-WAN tools like HypoMux.' }
+      { n: '01', t: 'Confirm Phone Left MTP First', d: 'Windows cannot create an adapter if Device Manager only sees Portable Devices (MTP). Check TetherLens first.' },
+      { n: '02', t: 'Run Rule-Based Recovery (.bat)', d: 'Run Win_Fix_And_Enable_USB_Tethering.bat to start PlugPlay, DeviceInstall, DsmSvc, Dhcp and disable USB Selective Suspend.' },
+      { n: '03', t: 'Bind UsbNcm Host Device on Windows 10', d: 'If Device Manager flags an Unknown CDC NCM device, select Microsoft then UsbNcm Host Device manually.' },
+      { n: '04', t: 'Inspect Desktop VPN Kill-Switches', d: 'Disconnect ExpressVPN Network Lock or strict firewall zones, or refresh adapters inside HypoMux.' }
     ]
   };
 
@@ -183,24 +264,30 @@
   function renderGuide(key) {
     const items = guidesData[key];
     if (!items || !guidePanel) return;
+
     guideTabs.forEach((tab) => {
       const active = tab.getAttribute('data-guide') === key;
       tab.className = active
-        ? 'guide-tab shrink-0 whitespace-nowrap rounded-full bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition'
-        : 'guide-tab shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-blue-300';
+        ? 'guide-tab btn-pill shrink-0 whitespace-nowrap rounded-full bg-ink px-4 py-2 text-xs font-medium text-white'
+        : 'guide-tab btn-pill shrink-0 whitespace-nowrap rounded-full border border-slate-900/10 bg-white px-4 py-2 text-xs font-medium text-ink-secondary hover:text-ink';
     });
 
-    guidePanel.innerHTML = items.map((item) => `
-      <div class="specular-glass-subtle rounded-2xl p-5">
-        <div class="flex items-start gap-3">
-          <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-extrabold text-blue-800">${item.n}</span>
-          <div>
-            <h3 class="text-base font-bold text-slate-900">${item.t}</h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-slate-600">${item.d}</p>
+    guidePanel.innerHTML = items
+      .map(
+        (item) => `
+      <div class="bezel-outer-sm">
+        <div class="bezel-inner-sm h-full p-5">
+          <div class="flex items-start gap-3.5">
+            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-900/10 bg-paper font-mono text-[11px] font-medium text-ink">${item.n}</span>
+            <div>
+              <h3 class="text-base font-semibold text-ink">${item.t}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">${item.d}</p>
+            </div>
           </div>
         </div>
-      </div>
-    `).join('');
+      </div>`
+      )
+      .join('');
   }
 
   guideTabs.forEach((tab) => {
@@ -208,18 +295,19 @@
   });
   renderGuide('vivo');
 
-  // Copy CLI command
+  // Windows CLI Copy Feedback
   const copyCmdBtn = document.getElementById('copyCmdBtn');
   const winCmdText = document.getElementById('winCmdText');
-  if (copyCmdBtn && winCmdText) {
-    copyCmdBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(winCmdText.textContent.trim());
-        copyCmdBtn.textContent = 'Copied';
-        setTimeout(() => { copyCmdBtn.textContent = 'Copy'; }, 1800);
-      } catch {
-        copyCmdBtn.textContent = 'Copy manually';
-      }
-    });
-  }
+  copyCmdBtn?.addEventListener('click', async () => {
+    if (!winCmdText) return;
+    try {
+      await navigator.clipboard.writeText(winCmdText.textContent.trim());
+      copyCmdBtn.textContent = 'Copied';
+      setTimeout(() => {
+        copyCmdBtn.textContent = 'Copy';
+      }, 1800);
+    } catch {
+      copyCmdBtn.textContent = 'Select manually';
+    }
+  });
 })();

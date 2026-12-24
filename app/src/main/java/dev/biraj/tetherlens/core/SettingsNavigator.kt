@@ -71,9 +71,13 @@ object SettingsNavigator {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             return runCatching { context.startActivity(launch); true }.getOrDefault(false)
         }
-        val market = Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/"))
+        return openExternalUrl(context, "https://shizuku.rikka.app/")
+    }
+
+    fun openExternalUrl(context: Context, url: String): Boolean {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return runCatching { context.startActivity(market); true }.getOrDefault(false)
+        return runCatching { context.startActivity(intent); true }.getOrDefault(false)
     }
 
     private fun launchFirstResolving(context: Context, intents: List<Intent>): Boolean {

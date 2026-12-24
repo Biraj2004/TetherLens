@@ -1,6 +1,7 @@
 package dev.biraj.tetherlens.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -15,20 +16,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.biraj.tetherlens.R
 import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
 
 @Composable
@@ -44,33 +48,15 @@ fun LightReflectionBackdrop(
                 Brush.verticalGradient(
                     colors = listOf(palette.backdropTop, palette.backdropBottom)
                 )
-            )
-            .drawBehind {
-                // Top-left daylight specular bloom
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(palette.ambientGlowBlue, Color.Transparent),
-                        center = Offset(size.width * 0.14f, size.height * 0.08f),
-                        radius = size.width * 0.72f
-                    ),
-                    radius = size.width * 0.72f,
-                    center = Offset(size.width * 0.14f, size.height * 0.08f)
-                )
-                // Bottom-right soft mint refraction counter-glow
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(palette.ambientGlowMint, Color.Transparent),
-                        center = Offset(size.width * 0.88f, size.height * 0.62f),
-                        radius = size.width * 0.65f
-                    ),
-                    radius = size.width * 0.65f,
-                    center = Offset(size.width * 0.88f, size.height * 0.62f)
-                )
-            },
+            ),
         content = content
     )
 }
 
+/**
+ * Double-bezel (hardware tray) specular glass surface:
+ * outer machined rim + 3.dp recess + inner reflective card with top-edge light highlight.
+ */
 @Composable
 fun SpecularGlassCard(
     modifier: Modifier = Modifier,
@@ -80,48 +66,47 @@ fun SpecularGlassCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalReflectionPalette.current
-    val shape = RoundedCornerShape(cornerRadius)
-    val fill = if (elevated) palette.glassSurfaceElevated else palette.glassSurface
+    val outerShape = RoundedCornerShape(cornerRadius)
+    val innerShape = RoundedCornerShape((cornerRadius - 3.dp).coerceAtLeast(10.dp))
+    val innerColor = if (elevated) palette.glassSurfaceElevated else palette.glassSurface
 
-    val borderBrush = Brush.linearGradient(
-        colors = listOf(
-            palette.specularTopBorder,
-            palette.specularBottomBorder
-        ),
+    val innerRim = Brush.linearGradient(
+        colors = listOf(palette.specularTopBorder, palette.specularBottomBorder),
         start = Offset(0f, 0f),
-        end = Offset(600f, 600f)
+        end = Offset(500f, 500f)
     )
 
-    val sheenBrush = Brush.linearGradient(
-        colors = listOf(
-            palette.specularSheenStart,
-            fill,
-            fill
-        ),
-        start = Offset(0f, 0f),
-        end = Offset(450f, 450f)
-    )
-
-    Column(
+    Box(
         modifier = modifier
             .then(
                 if (!palette.isDark) {
                     Modifier.shadow(
-                        elevation = if (elevated) 10.dp else 4.dp,
-                        shape = shape,
-                        ambientColor = Color(0x181642A8),
-                        spotColor = Color(0x181642A8)
+                        elevation = if (elevated) 8.dp else 3.dp,
+                        shape = outerShape,
+                        ambientColor = Color(0x140F172A),
+                        spotColor = Color(0x140F172A)
                     )
                 } else {
                     Modifier
                 }
             )
-            .clip(shape)
-            .background(sheenBrush)
-            .border(BorderStroke(1.dp, borderBrush), shape)
-            .padding(contentPadding),
-        content = content
-    )
+            .clip(outerShape)
+            .background(palette.bezelOuter)
+            .border(BorderStroke(1.dp, palette.bezelRim), outerShape)
+            .padding(3.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .clip(innerShape)
+                .background(innerColor)
+                .border(BorderStroke(1.dp, innerRim), innerShape)
+                .padding(contentPadding)
+        ) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                content()
+            }
+        }
+    }
 }
 
 @Composable
@@ -136,10 +121,10 @@ fun SpecularStatusPill(
         modifier = modifier,
         shape = RoundedCornerShape(999.dp),
         color = backgroundColor,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.24f))
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.26f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (showDot) {
@@ -157,5 +142,27 @@ fun SpecularStatusPill(
                 color = accentColor
             )
         }
+    }
+}
+
+@Composable
+fun TetherLensEmblem(
+    size: Dp = 36.dp,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalReflectionPalette.current
+    Surface(
+        modifier = modifier.size(size),
+        shape = RoundedCornerShape(size * 0.28f),
+        color = if (palette.isDark) Color(0xFF1A253B) else Color(0xFFEFF4FF),
+        border = BorderStroke(1.dp, palette.bezelRim)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = "TetherLens Icon",
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(2.dp)
+        )
     }
 }

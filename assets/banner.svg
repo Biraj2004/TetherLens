@@ -1,60 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" fill="none">
   <defs>
-    <linearGradient id="canvas" x1="0" y1="0" x2="1200" y2="400" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F6F9FF"/>
-      <stop offset="50%" stop-color="#EEF4FF"/>
-      <stop offset="100%" stop-color="#E7F6F3"/>
-    </linearGradient>
-    <radialGradient id="glow1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(210 70) rotate(25) scale(480 280)">
-      <stop offset="0%" stop-color="#B9D2FF" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#B9D2FF" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1020 320) rotate(-15) scale(440 260)">
-      <stop offset="0%" stop-color="#A3EDE0" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#A3EDE0" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="glassBorder" x1="60" y1="44" x2="1140" y2="356" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#B9CEEE" stop-opacity="0.65"/>
-    </linearGradient>
     <linearGradient id="accentGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1652E6"/>
+      <stop offset="0%" stop-color="#1850DB"/>
       <stop offset="100%" stop-color="#0D8572"/>
     </linearGradient>
   </defs>
 
-  <rect width="1200" height="400" rx="28" fill="url(#canvas)"/>
-  <rect width="1200" height="400" rx="28" fill="url(#glow1)"/>
-  <rect width="1200" height="400" rx="28" fill="url(#glow2)"/>
+  <rect width="1200" height="360" rx="28" fill="#F4F7FB"/>
 
-  <!-- Specular glass card -->
-  <rect x="52" y="40" width="1096" height="320" rx="28" fill="#FFFFFF" fill-opacity="0.72" stroke="url(#glassBorder)" stroke-width="2"/>
-  <path d="M80 42H1120" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.95"/>
+  <!-- Outer Machined Bezel -->
+  <rect x="36" y="32" width="1128" height="296" rx="26" fill="#E8EFF9" stroke="#CBD5E1" stroke-width="1.5"/>
+  <!-- Inner Core Surface -->
+  <rect x="46" y="42" width="1108" height="276" rx="20" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
 
-  <!-- Brand Mark -->
-  <g transform="translate(102, 120)">
-    <rect width="144" height="144" rx="34" fill="#F0F5FF" stroke="#FFFFFF" stroke-width="2"/>
-    <circle cx="72" cy="72" r="44" fill="#FFFFFF" fill-opacity="0.55" stroke="url(#accentGrad)" stroke-width="6"/>
-    <path d="M41 53C50 37 72 31 92 38" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M72 42L78 52H74.5V67L84 60.4V57.2C82.1 56.3 80.9 54.4 80.9 52.3C80.9 49.3 83.3 47 86.3 47C89.3 47 91.7 49.3 91.7 52.3C91.7 54.6 90.2 56.6 88.3 57.4V63L74.5 72.6V83.6C77.5 84.7 79.6 87.5 79.6 90.9C79.6 95.1 76.2 98.5 72 98.5C67.8 98.5 64.4 95.1 64.4 90.9C64.4 87.5 66.5 84.7 69.5 83.6V77.8L55.7 68.2V62.2H52.8V53.2H62.7V62.2H60.2V65.8L69.5 72.3V52H66L72 42Z" fill="#1652E6"/>
+  <!-- Crisp Emblem -->
+  <g transform="translate(88, 108)">
+    <rect width="144" height="144" rx="34" fill="#F4F7FB" stroke="#E2E8F0" stroke-width="1.5"/>
+    <circle cx="72" cy="72" r="44" fill="#FFFFFF" stroke="url(#accentGrad)" stroke-width="5.5"/>
+    <path d="M41 53C50 37 72 31 92 38" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M72 42L78 52H74.5V67L84 60.4V57.2C82.1 56.3 80.9 54.4 80.9 52.3C80.9 49.3 83.3 47 86.3 47C89.3 47 91.7 49.3 91.7 52.3C91.7 54.6 90.2 56.6 88.3 57.4V63L74.5 72.6V83.6C77.5 84.7 79.6 87.5 79.6 90.9C79.6 95.1 76.2 98.5 72 98.5C67.8 98.5 64.4 95.1 64.4 90.9C64.4 87.5 66.5 84.7 69.5 83.6V77.8L55.7 68.2V62.2H52.8V53.2H62.7V62.2H60.2V65.8L69.5 72.3V52H66L72 42Z" fill="#1850DB"/>
   </g>
 
-  <!-- Title & Copy -->
-  <text x="284" y="156" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="56" font-weight="800" fill="#0F172A" letter-spacing="-1.5">TetherLens</text>
-  <text x="286" y="202" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="24" font-weight="500" fill="#334155">USB Tethering Root-Cause Diagnostics &amp; Recovery for Android</text>
+  <!-- Title & Tagline -->
+  <text x="272" y="148" font-family="Plus Jakarta Sans, Segoe UI, system-ui, sans-serif" font-size="54" font-weight="700" fill="#0F172A" letter-spacing="-1.2">TetherLens</text>
+  <text x="274" y="192" font-family="Plus Jakarta Sans, Segoe UI, system-ui, sans-serif" font-size="22" font-weight="400" fill="#475569">USB Tethering Root-Cause Diagnostics &amp; Recovery for Android</text>
 
-  <!-- Specular Pills -->
-  <g transform="translate(286, 232)">
-    <rect width="204" height="38" rx="19" fill="#E5F7EF" stroke="#0A8754" stroke-opacity="0.28"/>
-    <circle cx="22" cy="19" r="5" fill="#0A8754"/>
-    <text x="36" y="24" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#0A8754">Zero INTERNET Perm</text>
+  <!-- Calibrated Status Chips -->
+  <g transform="translate(274, 224)">
+    <rect width="194" height="36" rx="18" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+    <circle cx="20" cy="18" r="4.5" fill="#059669"/>
+    <text x="34" y="23" font-family="Plus Jakarta Sans, Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#065F46">Zero INTERNET Perm</text>
 
-    <rect x="218" width="214" height="38" rx="19" fill="#E8F0FF" stroke="#1652E6" stroke-opacity="0.28"/>
-    <circle cx="240" cy="19" r="5" fill="#1652E6"/>
-    <text x="254" y="24" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1652E6">No Root Required</text>
+    <rect x="208" width="174" height="36" rx="18" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <circle cx="228" cy="18" r="4.5" fill="#1850DB"/>
+    <text x="242" y="23" font-family="Plus Jakarta Sans, Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#1E40AF">No Root Required</text>
 
-    <rect x="446" width="234" height="38" rx="19" fill="#FEF3DF" stroke="#B45309" stroke-opacity="0.28"/>
-    <circle cx="468" cy="19" r="5" fill="#B45309"/>
-    <text x="482" y="24" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#B45309">RNDIS / CDC-NCM Ready</text>
+    <rect x="396" width="218" height="36" rx="18" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+    <circle cx="416" cy="18" r="4.5" fill="#D97706"/>
+    <text x="430" y="23" font-family="Plus Jakarta Sans, Segoe UI, system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#92400E">RNDIS &amp; CDC-NCM Ready</text>
   </g>
 </svg>

@@ -19,7 +19,6 @@ object UsbTetherAnalyzer {
         val tetherIface = interfaces.firstOrNull { it.isUp && (it.ipv4Address != null || it.ipv6Address != null) }
             ?: interfaces.firstOrNull { it.isUp }
 
-        // 1. Phone is disconnected from USB
         if (!usb.connected && tetherIface == null) {
             return RootCauseVerdict(
                 code = VerdictCode.NO_USB,
@@ -31,26 +30,23 @@ object UsbTetherAnalyzer {
             )
         }
 
-        // 2. USB electrically detected, but not configured by host
         if (usb.connected && !usb.configured && !usb.rndis && !usb.ncm) {
             return RootCauseVerdict(
                 code = VerdictCode.USB_NOT_CONFIGURED,
                 faultOwner = FaultOwner.CABLE_OR_PORT,
                 headline = "USB connected, waiting for host configuration",
-                summary = "Power/connection was detected, but the USB handshake with the laptop has not completed. Try another USB port, flip the USB-C plug, or unlock your phone.",
-                primaryActionHint = "Check cable & laptop USB port",
+                summary = "Power or connection was detected, but the USB handshake with the laptop has not completed. Try another USB port, flip the USB-C plug, or unlock your phone.",
+                primaryActionHint = "Check cable and laptop USB port",
                 canOfferShizukuFix = false
             )
         }
 
-        // 3. Tethering gadget (RNDIS or CDC-NCM) IS active!
         if (usb.rndis || usb.ncm || tetherIface != null) {
             val modeName = when {
                 usb.ncm || tetherIface?.name?.startsWith("usb") == true -> "CDC-NCM"
                 else -> "RNDIS"
             }
 
-            // Check if VPN or missing upstream data blocks internet sharing
             if (!upstream.hasCellular && !upstream.hasWifi) {
                 return RootCauseVerdict(
                     code = VerdictCode.NO_UPSTREAM,
@@ -67,7 +63,7 @@ object UsbTetherAnalyzer {
                     code = VerdictCode.VPN_CONFLICT,
                     faultOwner = FaultOwner.UPSTREAM_OR_VPN,
                     headline = "$modeName active with phone VPN running",
-                    summary = "USB tethering ($modeName${tetherIface?.ipv4Address?.let { " • $it" } ?: ""}) is active. If the laptop has no internet, pause your phone or PC VPN (some VPN kill-switches block tethered subnets).",
+                    summary = "USB tethering ($modeName${tetherIface?.ipv4Address?.let { ", $it" } ?: ""}) is active. If the laptop has no internet, pause your phone or PC VPN because kill-switches can block tethered subnets.",
                     primaryActionHint = "Check VPN if pages fail to load",
                     canOfferShizukuFix = false
                 )
@@ -78,16 +74,15 @@ object UsbTetherAnalyzer {
                 code = VerdictCode.TETHER_ACTIVE,
                 faultOwner = FaultOwner.NONE,
                 headline = "USB Tethering is active ($modeName)",
-                summary = "Your phone is broadcasting $modeName (${tetherIface?.name ?: "usb"} • $ipLabel). If your laptop still shows no adapter, follow the Laptop Steps tab (Windows 10 CDC-NCM or RNDIS driver).",
+                summary = "Your phone is broadcasting $modeName (${tetherIface?.name ?: "usb"}, $ipLabel). If your laptop still shows no adapter, follow the Laptop Steps tab (Windows 10 CDC-NCM or RNDIS driver).",
                 primaryActionHint = "Verify adapter on laptop",
                 canOfferShizukuFix = false
             )
         }
 
-        // 4. Phone is connected + configured, but stuck in MTP / PTP instead of RNDIS/NCM
         if (usb.mtp || usb.ptp) {
             val extra = if (userMarkedTetherAttempt) {
-                "You tapped USB tethering, yet Android stayed in ${usb.activeGadgetLabel}. This happens when an OEM USB controller or carrier entitlement check ignores the toggle—not a laptop driver bug."
+                "You tapped USB tethering, yet Android stayed in ${usb.activeGadgetLabel}. This happens when an OEM USB controller or carrier entitlement check ignores the toggle (not a laptop driver bug)."
             } else {
                 "Your phone is currently advertising ${usb.activeGadgetLabel} to the laptop, not a USB network adapter. Switch to USB tethering in Phone settings first."
             }
@@ -101,7 +96,6 @@ object UsbTetherAnalyzer {
             )
         }
 
-        // 5. Phone is connected + configured, stuck in Charging-only mode
         val summaryText = if (userMarkedTetherAttempt) {
             "Your laptop is communicating cleanly with the phone, but your phone kept USB in Charging-only mode instead of activating RNDIS/NCM. Check SIM Mobile Data, carrier entitlement, or optional Shizuku fix."
         } else {

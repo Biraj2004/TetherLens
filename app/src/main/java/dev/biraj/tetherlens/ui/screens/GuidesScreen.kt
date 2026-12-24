@@ -40,10 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.biraj.tetherlens.TetherLensUiState
 import dev.biraj.tetherlens.core.SettingsNavigator
 import dev.biraj.tetherlens.model.GuideContent
+import dev.biraj.tetherlens.model.GuideShortcut
 import dev.biraj.tetherlens.model.GuideStep
 import dev.biraj.tetherlens.model.GuideTrack
 import dev.biraj.tetherlens.model.OemBrand
@@ -81,17 +83,24 @@ fun GuidesScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text(
-                text = "Sequential Fix Guides",
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Follow each step in order—tap a step to mark it complete.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Sequential Fix Guides",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Follow each step in order and tap any card to mark complete.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
 
         item {
@@ -183,7 +192,7 @@ private fun GuideStepCard(
     step: GuideStep,
     checked: Boolean,
     onToggle: () -> Unit,
-    onLaunchShortcut: (dev.biraj.tetherlens.model.GuideShortcut) -> Unit
+    onLaunchShortcut: (GuideShortcut) -> Unit
 ) {
     val palette = LocalReflectionPalette.current
     SpecularGlassCard(

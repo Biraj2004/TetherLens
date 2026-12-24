@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="ogBg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7FAFF"/>
+      <stop offset="55%" stop-color="#EEF3FB"/>
+      <stop offset="100%" stop-color="#E8F3F1"/>
+    </linearGradient>
+    <linearGradient id="ogBezel" x1="64" y1="64" x2="1136" y2="566" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD8EE"/>
+    </linearGradient>
+    <linearGradient id="ogRing" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1652E6"/>
+      <stop offset="100%" stop-color="#0D8572"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#ogBg)"/>
+
+  <!-- Double-bezel hardware console frame -->
+  <rect x="52" y="52" width="1096" height="526" rx="34" fill="#E6EEF9" fill-opacity="0.7" stroke="#CBD8EE" stroke-width="1.5"/>
+  <rect x="64" y="64" width="1072" height="502" rx="26" fill="#FFFFFF" fill-opacity="0.92" stroke="url(#ogBezel)" stroke-width="2"/>
+
+  <!-- Left column: Emblem, Title, Value Prop -->
+  <g transform="translate(118, 128)">
+    <rect width="92" height="92" rx="24" fill="#F1F5FF" stroke="#CBD8EE" stroke-width="1.5"/>
+    <circle cx="46" cy="46" r="28" fill="#FFFFFF" stroke="url(#ogRing)" stroke-width="4.2"/>
+    <path d="M27 34C32 24 46 20 59 25" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M46 27L49.5 33H47.3V41.5L52.6 37.8V36C51.4 35.4 50.6 34.2 50.6 32.9C50.6 31 52.1 29.5 54 29.5C55.9 29.5 57.4 31 57.4 32.9C57.4 34.3 56.5 35.5 55.3 36V39.5L47.3 45V51.4C49.1 52.1 50.4 53.9 50.4 56C50.4 58.7 48.3 60.8 45.7 60.8C43.1 60.8 41 58.7 41 56C41 53.9 42.3 52.1 44.1 51.4V47.8L36.1 42.3V38.9H34.4V33.7H40V38.9H38.6V41.1L44.1 44.9V33H42L46 27Z" fill="#1652E6"/>
+  </g>
+
+  <text x="118" y="286" font-family="Plus Jakarta Sans" font-size="64" font-weight="700" fill="#0F172A">TetherLens</text>
+  <text x="118" y="334" font-family="Plus Jakarta Sans" font-size="23" font-weight="600" fill="#334155">USB Tethering Diagnostics &amp; Recovery for Android</text>
+  <text x="118" y="370" font-family="Plus Jakarta Sans" font-size="18.5" font-weight="400" fill="#475569">Pinpoint MTP/charging stalls, carrier locks, and Windows gaps.</text>
+
+  <!-- Trust chips -->
+  <g transform="translate(118, 424)">
+    <rect width="206" height="40" rx="20" fill="#E5F7EF" stroke="#0A8754" stroke-opacity="0.28"/>
+    <circle cx="22" cy="20" r="5" fill="#0A8754"/>
+    <text x="36" y="25" font-family="Plus Jakarta Sans" font-size="14" font-weight="700" fill="#0A8754">Zero INTERNET Perm</text>
+
+    <rect x="220" width="166" height="40" rx="20" fill="#E8F0FF" stroke="#1652E6" stroke-opacity="0.28"/>
+    <circle cx="242" cy="20" r="5" fill="#1652E6"/>
+    <text x="256" y="25" font-family="Plus Jakarta Sans" font-size="14" font-weight="700" fill="#1652E6">No Root Needed</text>
+
+    <rect x="400" width="192" height="40" rx="20" fill="#F1F5F9" stroke="#94A3B8" stroke-opacity="0.45"/>
+    <text x="420" y="25" font-family="JetBrains Mono" font-size="13" font-weight="500" fill="#334155">RNDIS + CDC-NCM</text>
+  </g>
+
+  <!-- Right preview card -->
+  <g transform="translate(744, 128)">
+    <rect width="340" height="374" rx="22" fill="#F6F9FF" stroke="#CBD8EE" stroke-width="1.5"/>
+    <text x="24" y="42" font-family="JetBrains Mono" font-size="13" font-weight="500" fill="#64748B">LIVE TELEMETRY</text>
+    <rect x="24" y="64" width="292" height="92" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="40" y="92" font-family="JetBrains Mono" font-size="12" fill="#B45309">USB_STATE: MTP_STALL</text>
+    <text x="40" y="118" font-family="Plus Jakarta Sans" font-size="16" font-weight="700" fill="#0F172A">Phone kept MTP active</text>
+    <text x="40" y="140" font-family="Plus Jakarta Sans" font-size="13" fill="#475569">No RNDIS interface emitted</text>
+
+    <rect x="24" y="172" width="292" height="92" rx="14" fill="#FFFFFF" stroke="#0A8754" stroke-opacity="0.35"/>
+    <text x="40" y="200" font-family="JetBrains Mono" font-size="12" fill="#0A8754">USB_STATE: RNDIS_ACTIVE</text>
+    <text x="40" y="226" font-family="Plus Jakarta Sans" font-size="16" font-weight="700" fill="#0F172A">rndis0 UP (10.205.99.119)</text>
+    <text x="40" y="248" font-family="Plus Jakarta Sans" font-size="13" fill="#475569">Windows Remote NDIS Ready</text>
+
+    <text x="24" y="308" font-family="Plus Jakarta Sans" font-size="14" font-weight="600" fill="#1652E6">By Biraj Sarkar (Biraj2004)</text>
+    <text x="24" y="334" font-family="JetBrains Mono" font-size="12" fill="#64748B">biraj2004.github.io/TetherLens</text>
+  </g>
+</svg>

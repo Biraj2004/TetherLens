@@ -3,6 +3,7 @@ package dev.biraj.tetherlens.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -31,19 +32,23 @@ data object GuidesRoute : TopLevelRoute {
 
 @Serializable
 data object BridgeRoute : TopLevelRoute {
-    override val label: String = "Shizuku & Privacy"
+    override val label: String = "Bridge"
     override val icon: ImageVector = Icons.Rounded.AutoFixHigh
+}
+
+@Serializable
+data object InfoRoute : TopLevelRoute {
+    override val label: String = "Info"
+    override val icon: ImageVector = Icons.Rounded.Info
 }
 
 val TOP_LEVEL_ROUTES: List<TopLevelRoute> = listOf(
     DiagnoseRoute,
     GuidesRoute,
-    BridgeRoute
+    BridgeRoute,
+    InfoRoute
 )
 
-/**
- * Multi-back-stack state container modeled directly after the Jetpack Navigation 3 Common UI pattern.
- */
 class TopLevelBackStack<T : Any>(startKey: T) {
     private val topLevelStacks: LinkedHashMap<T, SnapshotStateList<T>> = linkedMapOf(
         startKey to mutableStateListOf(startKey)

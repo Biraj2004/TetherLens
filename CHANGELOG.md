@@ -2,6 +2,15 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [1.0.1] - 2026-12-24
+### Added
+- **Dedicated Info Screen:** Added a 4th top-level Info screen (`InfoRoute`) featuring centered brand emblem, developer attribution (`Biraj Sarkar · @Biraj2004`), direct GitHub/Repo/Website/Releases links, Upstream & Open-Source credits (`Shizuku`, `AOSP`, `HypoMux & BitChord`, `Unslop`, `Plus Jakarta Sans`, `JetBrains Mono`), and in-app Privacy Policy, Terms of Use, and Apache-2.0 License sheets.
+- **SEO & Social Asset Pipeline:** Added automated generation (`docs/scripts/generate-assets.mjs`) for `og-image.png` (`1200x630`), `apple-touch-icon.png` (`180x180`), `favicon-16x16.png`, `favicon-32x32.png`, `favicon.ico`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, `site.webmanifest`, `robots.txt`, and `sitemap.xml`.
+- **Dedicated Web Legal Pages:** Added `docs/terms.html` and `docs/legal.html` alongside redesigned `docs/privacy.html`.
+
+### Changed
+- **App & Website Craft Upgrade:** Replaced flat styling with Double-Bezel (Doppelrand) hardware cards, hairline rims, crisp SVG stroke icons, zero layout shift dynamic panels, animated mobile glass navigation, centered screen headers, and zero em-dashes across app copy, website, and documentation.
+
 ## [1.0.0] - 2026-12-24
 ### Added
 - Native Android Jetpack Compose + Material 3 + Navigation 3 app (`minSdk 26`, `targetSdk 36`) with Light & Reflections specular glass theme and bundled `Plus Jakarta Sans` + `JetBrains Mono` typography.

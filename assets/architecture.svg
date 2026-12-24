@@ -7,7 +7,7 @@
   </defs>
   <rect width="1100" height="440" rx="22" fill="url(#bgArch)" stroke="#CBD8EE"/>
 
-  <text x="40" y="48" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0F172A">Why USB Tethering Silently Fails — and How TetherLens Diagnoses It</text>
+  <text x="40" y="48" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0F172A">Why USB Tethering Silently Fails and How TetherLens Diagnoses It</text>
 
   <!-- Node 1: Phone Settings -->
   <rect x="40" y="84" width="290" height="148" rx="18" fill="#FFFFFF" stroke="#B8CBE9" stroke-width="1.5"/>

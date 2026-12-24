@@ -22,9 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -35,8 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.biraj.tetherlens.BuildConfig
 import dev.biraj.tetherlens.TetherLensUiState
 import dev.biraj.tetherlens.core.SettingsNavigator
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
@@ -72,17 +70,24 @@ fun BridgeScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text(
-                text = "Shizuku & Privacy",
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "100% offline diagnostics by default, plus optional non-root Shizuku USB switching.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Optional Bridge & Export",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Standard diagnostics work without privileges. Shizuku is optional for stalled ROMs.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
 
         // Optional Shizuku Mode
@@ -133,7 +138,7 @@ fun BridgeScreen(
                 Spacer(Modifier.height(10.dp))
 
                 Text(
-                    text = "Only needed if your phone's own Settings UI stalls on MTP/Charging (such as some Android 16 / carrier-entitlement builds). Shizuku uses Android Wireless Debugging on-device—no root and no PC required.",
+                    text = "Only needed when your phone's Settings UI ignores the USB tethering toggle (such as some Android 16 carrier-entitlement builds). Shizuku uses Wireless Debugging on-device with zero root.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -217,7 +222,7 @@ fun BridgeScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Share or copy your live USB state, interface status, and verdict—excludes serial numbers, phone numbers, MACs, and personal data.",
+                    text = "Copy or share your live USB state, interface status, and verdict. Serial numbers, MAC addresses, and personal identifiers are excluded.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -252,48 +257,6 @@ fun BridgeScreen(
                         Spacer(Modifier.width(6.dp))
                         Text("Share")
                     }
-                }
-            }
-        }
-
-        // Privacy & Play Store Compliance Pledge
-        item {
-            SpecularGlassCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.VerifiedUser,
-                        contentDescription = null,
-                        tint = palette.statusActive
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "Offline & Privacy Guarantee",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "• Zero INTERNET permission requested in AndroidManifest.\n" +
-                        "• Zero analytics, ads, crash beacons, or cloud telemetry.\n" +
-                        "• Read-only USB & network interface checks by default; Shizuku runs only when you install & authorize it.\n" +
-                        "• Windows companion script: Win_Fix_And_Enable_USB_Tethering.bat (open source).",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.Lock,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = "TetherLens v${BuildConfig.VERSION_NAME} • Apache-2.0",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }

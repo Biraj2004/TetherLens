@@ -1,4 +1,4 @@
-# Privacy Policy — TetherLens
+# Privacy Policy | TetherLens
 
 **Effective Date:** 2026-12-24  
 **Developer:** Biraj Sarkar ([Biraj2004](https://github.com/Biraj2004))
@@ -19,7 +19,7 @@ To diagnose why USB tethering is not working, TetherLens reads strictly in-memor
 If you separately install and authorize **Shizuku** (`moe.shizuku.privileged.api`), TetherLens binds to a local user service strictly to query or request standard Android USB gadget functions (`rndis` / `ncm` / `mtp`) when your OEM Settings UI stalls. This is completely optional and never runs without your explicit action and Shizuku authorization.
 
 ## 4. Exported Reports
-When you tap **Copy Report** or **Share**, the generated text contains only OS version, device manufacturer/model, USB gadget booleans, and tethering interface names—never serial numbers, MAC addresses, or personal identifiers. You stay in complete control of where you paste or share it.
+When you tap **Copy Report** or **Share**, the generated text contains only OS version, device manufacturer/model, USB gadget booleans, and tethering interface names, never serial numbers, MAC addresses, or personal identifiers. You stay in complete control of where you paste or share it.
 
 ## 5. Google Play Data Safety Summary
 - **Data collected:** None.
