@@ -2,6 +2,15 @@
 
 All notable changes to **TetherLens** are documented here. Version tags follow Semantic Versioning (`vMAJOR.MINOR.PATCH`).
 
+## [Unreleased] - 2026-12-25
+### Fixed
+- **Website Opaque Floating Navbar (`docs/src/app.css`, `docs/*.html`):** Replaced translucent `0.74–0.82` header glass with an opaque frosted surface (`0.975–0.985` opacity) and switched the header wrapper from `sticky` to `fixed inset-x-0 top-4` across `index.html`, `privacy.html`, `terms.html`, and `legal.html` so underlying text, cards, and code blocks never bleed through or jitter on scroll.
+- **Mobile Hamburger Menu Scroll Lock & Zero Layout Shift (`docs/assets/app.js`, `docs/src/app.css`, `docs/index.html`):** Added `position: fixed` background scroll lock (`nav-scroll-locked`) with exact `scrollY` restoration, `touchmove`/`wheel` containment when the drawer fits the viewport, `mt-auto` footer pinning (replacing `justify-between`), opaque drawer backdrop, and GPU-composited `transform: translate3d(...)` transitions so mobile menu items never shift when scrolling up or down.
+
+### Changed
+- **Apple Fluid Interfaces-Inspired Spring UX (Android App):** Fixed `tactilePressScale` in `GlassSurfaces.kt` using passive `pointerInput` gesture tracking + spring compression/release, upgraded `CalmSegmentedBar` with a spring-gliding thumb pill (`animateDpAsState`), added `animateContentSize` fluid card transitions, animated verdict/signal colors (`animateColorAsState`), live status dot breathing pulse, spring refresh rotation, `AnimatedContent` guide transitions, haptic feedback, and bottom navigation icon spring scaling.
+- **SEO, AEO & Complete Credits (`docs/` + `InfoScreen.kt` + `README.md`):** Added `docs/llms.txt`, enriched JSON-LD `@graph` with `SpeakableSpecification`, `SoftwareSourceCode`, `WebPage`, and `BreadcrumbList`, added an AEO Symptom-to-Fix attribution matrix table in `docs/index.html`, updated `sitemap.xml`, and aligned full upstream credits across `InfoScreen.kt`, `docs/legal.html`, and `README.md`.
+
 ## [1.0.9] - 2026-12-24
 ### Fixed
 - **USB Preferences Routing & Guided Helper Sheet (`SettingsNavigator.kt` + `GlassSurfaces.kt`):** Added runtime permission checking (`resolved.permission`) so Android 9-16 `MANAGE_USB`-protected `UsbDetailsActivity` / `UsbModeChooserActivity` components never throw silent `SecurityException`s or dump users onto unrelated Bluetooth menus when USB Debugging is off. When the OS restricts third-party apps from opening the 'Use USB for' popup directly, TetherLens now presents an in-app **How to open USB Preferences** bottom sheet with numbered Notification Shade instructions plus one-tap **Tethering Settings** and **Connected Devices** shortcuts.

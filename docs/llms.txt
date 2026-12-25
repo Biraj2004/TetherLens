@@ -1,0 +1,36 @@
+# TetherLens
+
+> Offline-first Android USB tethering root-cause diagnostics and non-root recovery companion for Windows 10/11 and macOS, built by Biraj Sarkar (@Biraj2004) under Apache-2.0.
+
+## Why Android USB Tethering Silently Fails
+When a user taps "USB tethering" on Android 14-16 OEM ROMs (such as Vivo OriginOS/Funtouch OS, HyperOS, or ColorOS) and Windows shows no network adapter, the fault usually falls into one of four layers:
+1. **Phone OS / Carrier Entitlement Stall:** `startTethering` stalls with `provisioningApp=[]`, leaving `sys.usb.config` on `mtp` or `charging` (`rndis=false`, `ncm=false`).
+2. **USB Host Role Trap:** Selecting `This device` under *USB controlled by* requests an OTG host swap that PC ports reject with `"Could not switch"`. Keep `Connected device` selected.
+3. **Windows 10 Build 19045 CDC-NCM Driver Gap:** Modern Android builds expose `USB\Class_02&SubClass_0d&Prot_00`, left commented out in `usbncm.inf` on Windows 10 until manually bound to `UsbNcm Host Device`.
+4. **Silent Routing Blockers:** Charge-only cables, USB Selective Suspend, stopped `PlugPlay`/`DsmSvc`/`Dhcp` services, or desktop/Android VPN kill-switches (`Network Lock` / Always-On VPN).
+
+## Core Capabilities
+- **100% Offline Android App (`app/src/main/AndroidManifest.xml`):** Zero `INTERNET` permission (`ACCESS_NETWORK_STATE` only), `android:allowBackup="false"`, zero telemetry or ads.
+- **Live Wire Diagnostics:** Reads sticky `android.hardware.usb.action.USB_STATE`, local `NetworkInterface` (`rndis*`, `usb*`, `ncm*`), and `ConnectivityManager` upstream/VPN flags with a 6-scenario verdict engine.
+- **OEM-Aware Native Settings Shortcuts:** Routes directly to Vivo, Samsung, OPPO/Realme/OnePlus, Xiaomi, and Pixel native tethering, SIM, VPN, and USB settings, with a guided Notification Shade bottom sheet where Android 9-16 enforces `MANAGE_USB`.
+- **Optional Non-Root Shizuku Bridge:** Strict allow-listed `UID 2000` `svc usb setFunctions` switching (`rndis`, `ncm`, `mtp`, or charging reset) that reverts automatically on unplug or reboot.
+- **Windows Companion (`companion-windows/Win_Fix_And_Enable_USB_Tethering.bat`):**
+  - `--auto`: Rule-based Windows repair (no Developer Options or ADB needed).
+  - `--adb`: Optional interactive USB Debugging assistant (`[A]` RNDIS, `[B]` CDC-NCM, `[C]` Inspect Only, `[D]` Restore MTP).
+
+## Canonical Pages & Links
+- Website: https://biraj2004.github.io/TetherLens/
+- Privacy Policy: https://biraj2004.github.io/TetherLens/privacy.html
+- Terms of Use: https://biraj2004.github.io/TetherLens/terms.html
+- Legal & Credits: https://biraj2004.github.io/TetherLens/legal.html
+- Source Repository: https://github.com/Biraj2004/TetherLens
+- Latest Releases: https://github.com/Biraj2004/TetherLens/releases/latest
+
+## Credits
+- Creator & Maintainer: Biraj Sarkar (@Biraj2004)
+- Android Open Source Project (AOSP): Jetpack Compose, Material 3, Navigation 3 (Apache-2.0)
+- Shizuku by RikkaW (RikkaApps): Optional non-root UID 2000 Binder bridge (Apache-2.0)
+- HypoMux & BitChord: Specular surface tokens, Double-Bezel craft & Windows companion context
+- Unslop (Damir Sokolovsky): Visual discipline & quiet chrome principles (CC BY 4.0)
+- Apple HIG / Fluid Interfaces: Spring-physics motion & interruptible tactile interaction reference
+- Plus Jakarta Sans (Tokotype) & JetBrains Mono: SIL OFL 1.1 typography

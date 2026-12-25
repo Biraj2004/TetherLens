@@ -1,5 +1,16 @@
 package dev.biraj.tetherlens.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +43,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.biraj.tetherlens.TetherLensUiState
@@ -58,11 +71,7 @@ fun GuidesScreen(
     onLaunchShortcut: (GuideShortcut) -> Unit
 ) {
     val palette = LocalReflectionPalette.current
-    val steps = if (uiState.selectedTrack == GuideTrack.PHONE) {
-        GuideContent.phoneStepsFor(uiState.selectedBrand)
-    } else {
-        GuideContent.laptopSteps
-    }
+    val haptic = LocalHapticFeedback.current
     val tracks = GuideTrack.entries
 
     LazyColumn(
@@ -93,9 +102,17 @@ fun GuidesScreen(
             )
         }
 
-        // Compact wrapped OEM pills (no horizontal scrollbar, no pill wrapping)
-        if (uiState.selectedTrack == GuideTrack.PHONE) {
-            item {
+        // Compact wrapped OEM pills with spring expand & tactile press
+        item {
+            AnimatedVisibility(
+                visible = uiState.selectedTrack == GuideTrack.PHONE,
+                enter = expandVertically(
+                    animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                ) + fadeIn(tween(160)),
+                exit = shrinkVertically(
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)
+                ) + fadeOut(tween(110))
+            ) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -105,7 +122,13 @@ fun GuidesScreen(
                         val selected = uiState.selectedBrand == brand
                         FilterChip(
                             selected = selected,
-                            onClick = { onSelectBrand(brand) },
+                            onClick = {
+                                if (!selected) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelectBrand(brand)
+                                }
+                            },
+                            modifier = Modifier.tactilePressScale(pressedScale = 0.96f),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -143,20 +166,36 @@ fun GuidesScreen(
             )
         }
 
-        // Single calm grouped playbook card (eliminates boxy multi-card visual clutter)
+        // Single calm grouped playbook card with natural spring settle on track/brand switches
         item {
-            SpecularGlassCard(contentPadding = 14.dp) {
-                steps.forEachIndexed { idx, step ->
-                    GuideStepRow(
-                        stepNumber = idx + 1,
-                        step = step,
-                        onLaunchShortcut = onLaunchShortcut
-                    )
-                    if (idx < steps.lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(start = 46.dp, top = 12.dp, bottom = 12.dp),
-                            color = palette.hairline
+            AnimatedContent(
+                targetState = uiState.selectedTrack to uiState.selectedBrand,
+                transitionSpec = {
+                    (fadeIn(animationSpec = tween(170)) + scaleIn(
+                        initialScale = 0.982f,
+                        animationSpec = spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMedium)
+                    )) togetherWith fadeOut(animationSpec = tween(100))
+                },
+                label = "guidePlaybookTransition"
+            ) { (track, brand) ->
+                val activeSteps = if (track == GuideTrack.PHONE) {
+                    GuideContent.phoneStepsFor(brand)
+                } else {
+                    GuideContent.laptopSteps
+                }
+                SpecularGlassCard(contentPadding = 14.dp) {
+                    activeSteps.forEachIndexed { idx, step ->
+                        GuideStepRow(
+                            stepNumber = idx + 1,
+                            step = step,
+                            onLaunchShortcut = onLaunchShortcut
                         )
+                        if (idx < activeSteps.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(start = 46.dp, top = 12.dp, bottom = 12.dp),
+                                color = palette.hairline
+                            )
+                        }
                     }
                 }
             }

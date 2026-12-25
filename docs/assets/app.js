@@ -3,58 +3,121 @@
   const brandTopLink = document.getElementById('brandTopLink');
   brandTopLink?.addEventListener('click', (e) => {
     e.preventDefault();
+    if (menuOpen) setMenuState(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (window.location.hash) {
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   });
 
-  // Animated Mobile Glass Drawer & Hamburger-to-X morph
+  // Mobile Opaque Drawer with true background scroll lock & zero layout shift
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileNav = document.getElementById('mobileNav');
-  const burgerTop = document.getElementById('burgerTop');
-  const burgerMid = document.getElementById('burgerMid');
-  const burgerBot = document.getElementById('burgerBot');
   const navLinks = document.querySelectorAll('.mobile-nav-link');
+  const drawerSecondaryLinks = document.querySelectorAll('#mobileNav a[href$=".html"], #mobileNav a[target="_blank"]');
   let menuOpen = false;
+  let lockedScrollY = 0;
 
-  function setMenuState(open) {
-    if (!mobileNav || !mobileMenuBtn) return;
+  function lockBodyScroll() {
+    lockedScrollY = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.classList.add('nav-scroll-locked');
+    document.body.style.top = `-${lockedScrollY}px`;
+    document.body.classList.add('nav-scroll-locked');
+  }
+
+  function unlockBodyScroll(skipRestore = false) {
+    document.documentElement.classList.remove('nav-scroll-locked');
+    document.body.classList.remove('nav-scroll-locked');
+    document.body.style.top = '';
+    if (!skipRestore) {
+      const prevBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(0, lockedScrollY);
+      document.documentElement.style.scrollBehavior = prevBehavior;
+    }
+  }
+
+  function setMenuState(open, { targetHash = null } = {}) {
+    if (!mobileNav || !mobileMenuBtn || open === menuOpen) return;
     menuOpen = open;
     mobileMenuBtn.setAttribute('aria-expanded', String(open));
     mobileNav.setAttribute('aria-hidden', String(!open));
 
     if (open) {
+      lockBodyScroll();
+      mobileNav.scrollTop = 0;
       mobileNav.classList.remove('pointer-events-none', 'opacity-0');
-      mobileNav.classList.add('pointer-events-auto', 'opacity-100');
-      burgerTop?.classList.remove('-translate-y-[4px]');
-      burgerTop?.classList.add('rotate-45');
-      burgerMid?.classList.add('opacity-0');
-      burgerBot?.classList.remove('translate-y-[4px]');
-      burgerBot?.classList.add('-rotate-45');
-      navLinks.forEach((link) => {
-        link.classList.remove('translate-y-4', 'opacity-0');
-        link.classList.add('translate-y-0', 'opacity-100');
-      });
+      mobileNav.classList.add('pointer-events-auto', 'opacity-100', 'is-open');
     } else {
       mobileNav.classList.add('pointer-events-none', 'opacity-0');
-      mobileNav.classList.remove('pointer-events-auto', 'opacity-100');
-      burgerTop?.classList.add('-translate-y-[4px]');
-      burgerTop?.classList.remove('rotate-45');
-      burgerMid?.classList.remove('opacity-0');
-      burgerBot?.classList.add('translate-y-[4px]');
-      burgerBot?.classList.remove('-rotate-45');
-      navLinks.forEach((link) => {
-        link.classList.add('translate-y-4', 'opacity-0');
-        link.classList.remove('translate-y-0', 'opacity-100');
-      });
+      mobileNav.classList.remove('pointer-events-auto', 'opacity-100', 'is-open');
+      unlockBodyScroll(Boolean(targetHash));
+      if (targetHash) {
+        const targetEl = document.querySelector(targetHash);
+        if (targetEl) {
+          // Restore position first then smoothly scroll to section anchor
+          const prevBehavior = document.documentElement.style.scrollBehavior;
+          document.documentElement.style.scrollBehavior = 'auto';
+          window.scrollTo(0, lockedScrollY);
+          document.documentElement.style.scrollBehavior = prevBehavior;
+          requestAnimationFrame(() => {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.replaceState(null, '', targetHash);
+          });
+        }
+      }
     }
   }
 
   mobileMenuBtn?.addEventListener('click', () => setMenuState(!menuOpen));
-  navLinks.forEach((link) => link.addEventListener('click', () => setMenuState(false)));
+
+  navLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        setMenuState(false, { targetHash: href });
+      } else {
+        setMenuState(false);
+      }
+    });
+  });
+
+  drawerSecondaryLinks.forEach((link) => {
+    link.addEventListener('click', () => setMenuState(false));
+  });
+
+  // Prevent touch/wheel bleed-through when drawer does not need internal scrolling
+  mobileNav?.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!menuOpen) return;
+      if (mobileNav.scrollHeight <= mobileNav.clientHeight) {
+        e.preventDefault();
+      }
+    },
+    { passive: false }
+  );
+
+  mobileNav?.addEventListener(
+    'wheel',
+    (e) => {
+      if (!menuOpen) return;
+      if (mobileNav.scrollHeight <= mobileNav.clientHeight) {
+        e.preventDefault();
+      }
+    },
+    { passive: false }
+  );
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menuOpen) setMenuState(false);
+  });
+
+  // Auto-close mobile drawer if viewport expands past md breakpoint
+  const desktopQuery = window.matchMedia('(min-width: 768px)');
+  desktopQuery.addEventListener?.('change', (e) => {
+    if (e.matches && menuOpen) setMenuState(false);
   });
 
   // Scroll Interpolation via IntersectionObserver
@@ -76,14 +139,23 @@
     revealNodes.forEach((node) => node.classList.add('is-visible'));
   }
 
+  function triggerPanelSettle(el) {
+    if (!el) return;
+    el.classList.remove('panel-settle');
+    void el.offsetWidth;
+    el.classList.add('panel-settle');
+  }
+
   // Live USB Wire Console
   const simCardBody = document.getElementById('simCardBody');
   const simStuckBtn = document.getElementById('simStuckBtn');
   const simFixedBtn = document.getElementById('simFixedBtn');
   const wireDot = document.getElementById('wireDot');
+  let currentWireMode = null;
 
-  function renderWire(mode) {
-    if (!simCardBody) return;
+  function renderWire(mode, animate = false) {
+    if (!simCardBody || mode === currentWireMode) return;
+    currentWireMode = mode;
     const isFixed = mode === 'fixed';
 
     if (wireDot) {
@@ -93,6 +165,8 @@
     }
 
     if (simStuckBtn && simFixedBtn) {
+      simStuckBtn.setAttribute('aria-pressed', String(!isFixed));
+      simFixedBtn.setAttribute('aria-pressed', String(isFixed));
       simStuckBtn.className = isFixed
         ? 'rounded-full px-3 py-1 text-ink-muted transition-colors hover:text-ink'
         : 'rounded-full bg-white px-3 py-1 text-amber-800 ring-1 ring-slate-900/[0.06] transition-colors';
@@ -158,11 +232,12 @@
           </div>
         </div>
       `;
+    if (animate) triggerPanelSettle(simCardBody);
   }
 
-  simStuckBtn?.addEventListener('click', () => renderWire('stuck'));
-  simFixedBtn?.addEventListener('click', () => renderWire('fixed'));
-  renderWire('stuck');
+  simStuckBtn?.addEventListener('click', () => renderWire('stuck', true));
+  simFixedBtn?.addEventListener('click', () => renderWire('fixed', true));
+  renderWire('stuck', false);
 
   // Interactive Root-Cause Troubleshooter
   const symptoms = {
@@ -214,16 +289,19 @@
 
   const symptomButtons = document.querySelectorAll('.symptom-btn');
   const symptomResult = document.getElementById('symptomResult');
+  let currentSymptomKey = null;
 
-  function renderSymptom(key) {
+  function renderSymptom(key, animate = false) {
     const data = symptoms[key];
-    if (!data || !symptomResult) return;
+    if (!data || !symptomResult || key === currentSymptomKey) return;
+    currentSymptomKey = key;
 
     symptomButtons.forEach((btn) => {
       const active = btn.getAttribute('data-symptom') === key;
+      btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'symptom-btn rounded-2xl border border-accent bg-blue-50/70 p-4 text-left shadow-xs transition-[background-color,border-color,box-shadow] duration-150'
-        : 'symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-[background-color,border-color,box-shadow] duration-150 hover:border-blue-300 hover:bg-white';
+        ? 'symptom-btn rounded-2xl border border-accent bg-blue-50/70 p-4 text-left shadow-xs transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.99]'
+        : 'symptom-btn rounded-2xl border border-slate-900/10 bg-paper p-4 text-left transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-blue-300 hover:bg-white active:scale-[0.99]';
     });
 
     symptomResult.innerHTML = `
@@ -239,12 +317,13 @@
           .join('')}
       </ol>
     `;
+    if (animate) triggerPanelSettle(symptomResult);
   }
 
   symptomButtons.forEach((btn) => {
-    btn.addEventListener('click', () => renderSymptom(btn.getAttribute('data-symptom')));
+    btn.addEventListener('click', () => renderSymptom(btn.getAttribute('data-symptom'), true));
   });
-  renderSymptom('mtp');
+  renderSymptom('mtp', false);
 
   // Granular Sequential Checklists
   const guidesData = {
@@ -270,13 +349,16 @@
 
   const guideTabs = document.querySelectorAll('.guide-tab');
   const guidePanel = document.getElementById('guidePanel');
+  let currentGuideKey = null;
 
-  function renderGuide(key) {
+  function renderGuide(key, animate = false) {
     const items = guidesData[key];
-    if (!items || !guidePanel) return;
+    if (!items || !guidePanel || key === currentGuideKey) return;
+    currentGuideKey = key;
 
     guideTabs.forEach((tab) => {
       const active = tab.getAttribute('data-guide') === key;
+      tab.setAttribute('aria-pressed', String(active));
       tab.className = active
         ? 'guide-tab btn-pill shrink-0 whitespace-nowrap rounded-full bg-ink px-4 py-2 text-xs font-medium text-white'
         : 'guide-tab btn-pill shrink-0 whitespace-nowrap rounded-full border border-slate-900/10 bg-white px-4 py-2 text-xs font-medium text-ink-secondary hover:text-ink';
@@ -298,12 +380,13 @@
       </div>`
       )
       .join('');
+    if (animate) triggerPanelSettle(guidePanel);
   }
 
   guideTabs.forEach((tab) => {
-    tab.addEventListener('click', () => renderGuide(tab.getAttribute('data-guide')));
+    tab.addEventListener('click', () => renderGuide(tab.getAttribute('data-guide'), true));
   });
-  renderGuide('vivo');
+  renderGuide('vivo', false);
 
   // Clipboard helpers for both Windows CLI commands
   function bindCopy(btnId, textId) {

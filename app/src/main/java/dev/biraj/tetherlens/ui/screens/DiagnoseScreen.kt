@@ -1,6 +1,16 @@
 package dev.biraj.tetherlens.ui.screens
 
 import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,11 +51,18 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -73,8 +90,15 @@ fun DiagnoseScreen(
     onShowMessage: (String) -> Unit
 ) {
     val palette = LocalReflectionPalette.current
+    val haptic = LocalHapticFeedback.current
     val diag = uiState.diagnostic
     val verdict = diag.verdict
+    var refreshSpinCount by remember { mutableIntStateOf(0) }
+    val refreshRotation by animateFloatAsState(
+        targetValue = refreshSpinCount * 360f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+        label = "refreshSpin"
+    )
 
     val (accent, accentBg) = when (verdict.faultOwner) {
         FaultOwner.NONE -> palette.statusActive to palette.statusActiveBg
@@ -102,11 +126,19 @@ fun DiagnoseScreen(
                 subtitle = "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}",
                 showEmblem = true,
                 trailingAction = {
-                    IconButton(onClick = onRefresh) {
+                    IconButton(
+                        onClick = {
+                            refreshSpinCount += 1
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onRefresh()
+                        },
+                        modifier = Modifier.tactilePressScale(pressedScale = 0.90f)
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = "Refresh USB diagnostics",
-                            tint = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
+                            tint = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.graphicsLayer { rotationZ = refreshRotation }
                         )
                     }
                 }
@@ -125,6 +157,7 @@ fun DiagnoseScreen(
                         text = verdict.faultOwner.label,
                         accentColor = accent,
                         backgroundColor = accentBg,
+                        pulseDot = verdict.faultOwner == FaultOwner.NONE,
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     Spacer(Modifier.width(8.dp))
@@ -189,7 +222,10 @@ fun DiagnoseScreen(
                         Spacer(Modifier.width(8.dp))
                         Switch(
                             checked = diag.userMarkedTetherAttempt,
-                            onCheckedChange = { onToggleTetherAttempted() },
+                            onCheckedChange = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onToggleTetherAttempted()
+                            },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary
@@ -247,32 +283,42 @@ fun DiagnoseScreen(
                     }
                 }
 
-                if (verdict.canOfferShizukuFix) {
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = onOpenBridge,
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, palette.statusInfo.copy(alpha = 0.35f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .tactilePressScale()
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoFixHigh,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = if (uiState.shizuku.hasPermission) {
-                                "Trigger RNDIS via Shizuku"
-                            } else {
-                                "Open Optional Recovery Bridge"
-                            },
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                AnimatedVisibility(
+                    visible = verdict.canOfferShizukuFix,
+                    enter = expandVertically(
+                        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                    ) + fadeIn(animationSpec = tween(180)),
+                    exit = shrinkVertically(
+                        animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)
+                    ) + fadeOut(animationSpec = tween(120))
+                ) {
+                    Column {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = onOpenBridge,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, palette.statusInfo.copy(alpha = 0.35f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .tactilePressScale()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoFixHigh,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = if (uiState.shizuku.hasPermission) {
+                                    "Trigger RNDIS via Shizuku"
+                                } else {
+                                    "Open Optional Recovery Bridge"
+                                },
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
@@ -422,7 +468,12 @@ private fun SignalRow(
     techDetail: String
 ) {
     val palette = LocalReflectionPalette.current
-    val iconBg = if (palette.isDark) iconTint.copy(alpha = 0.14f) else iconTint.copy(alpha = 0.10f)
+    val animatedTint by animateColorAsState(
+        targetValue = iconTint,
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+        label = "signalTint"
+    )
+    val iconBg = if (palette.isDark) animatedTint.copy(alpha = 0.14f) else animatedTint.copy(alpha = 0.10f)
 
     Row(
         modifier = Modifier
@@ -440,7 +491,7 @@ private fun SignalRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconTint,
+                tint = animatedTint,
                 modifier = Modifier.size(18.dp)
             )
         }

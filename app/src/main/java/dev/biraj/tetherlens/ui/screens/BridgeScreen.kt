@@ -4,6 +4,14 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +43,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.biraj.tetherlens.TetherLensUiState
@@ -60,6 +70,7 @@ fun BridgeScreen(
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val palette = LocalReflectionPalette.current
     val shizuku = uiState.shizuku
 
@@ -138,7 +149,12 @@ fun BridgeScreen(
                         )
                     }
                     Spacer(Modifier.width(8.dp))
-                    SpecularStatusPill(pillText, pillColor, pillBg)
+                    SpecularStatusPill(
+                        text = pillText,
+                        accentColor = pillColor,
+                        backgroundColor = pillBg,
+                        pulseDot = shizuku.hasPermission && shizuku.isBinderAlive
+                    )
                 }
 
                 Spacer(Modifier.height(10.dp))
@@ -214,7 +230,10 @@ fun BridgeScreen(
                         }
                     } else if (!shizuku.hasPermission) {
                         Button(
-                            onClick = onRequestShizukuPermission,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onRequestShizukuPermission()
+                            },
                             colors = btnColors,
                             shape = RoundedCornerShape(12.dp),
                             modifier = primaryModifier
@@ -228,7 +247,10 @@ fun BridgeScreen(
                         }
                     } else {
                         Button(
-                            onClick = { onTriggerShizukuSwitch(uiState.preferredShizukuMode) },
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onTriggerShizukuSwitch(uiState.preferredShizukuMode)
+                            },
                             enabled = !shizuku.isExecuting,
                             colors = btnColors,
                             shape = RoundedCornerShape(12.dp),
@@ -265,13 +287,25 @@ fun BridgeScreen(
                     }
                 }
 
-                shizuku.lastActionMessage?.let { msg ->
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = msg,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
-                        color = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
-                    )
+                AnimatedVisibility(
+                    visible = shizuku.lastActionMessage != null,
+                    enter = expandVertically(
+                        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                    ) + fadeIn(tween(180)),
+                    exit = shrinkVertically(
+                        animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)
+                    ) + fadeOut(tween(120))
+                ) {
+                    shizuku.lastActionMessage?.let { msg ->
+                        Column {
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = msg,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
+                                color = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -300,6 +334,7 @@ fun BridgeScreen(
                 ) {
                     Button(
                         onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             val report = onBuildReport()
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("TetherLens Report", report))

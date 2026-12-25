@@ -105,8 +105,19 @@ cd TetherLens
 - **Shizuku API & UserService:** [RikkaW &amp; Shizuku Contributors](https://shizuku.rikka.app/) (Apache-2.0) for optional non-root `UID 2000` USB function switching.
 - **Jetpack Compose &amp; Navigation 3:** [Android Open Source Project (AOSP)](https://source.android.com/) (Apache-2.0) for Material 3, edge-to-edge system bar handling, and scene routing.
 - **Visual System &amp; Companion Context:** [HypoMux](https://github.com/Biraj2004/HypoMux) &amp; [BitChord](https://github.com/Biraj2004) for Light &amp; Reflections surface tokens, Double-Bezel craft, and Windows multi-WAN troubleshooting context.
+- **Fluid Motion &amp; Tactile Physics Reference:** [Apple Human Interface Guidelines / Fluid Interfaces](https://developer.apple.com/design/human-interface-guidelines/motion) for interruptible spring-driven feedback, gliding segmented controls, and zero-bounce natural transitions.
 - **Unslop Design System:** [Damir Sokolovsky](https://heydamir.design/unslop) (CC BY 4.0) for quiet chrome and hierarchy principles.
-- **Typography:** [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) &amp; [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL OFL 1.1).
+- **Web Stack &amp; Typography:** [Tailwind CSS v4](https://tailwindcss.com/) (MIT), [Resvg-js](https://github.com/line/resvg-js) (MPL-2.0), [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) &amp; [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL OFL 1.1).
+
+---
+
+## Documentation & Web Index
+
+- **Website &amp; Interactive Troubleshooter:** [biraj2004.github.io/TetherLens](https://biraj2004.github.io/TetherLens/)
+- **AI / AEO Summary (`llms.txt`):** [`docs/llms.txt`](./docs/llms.txt)
+- **Architecture &amp; Maintainer Context:** [`AGENT_CONTEXT.md`](./AGENT_CONTEXT.md)
+- **Release History:** [`CHANGELOG.md`](./CHANGELOG.md)
+- **Windows Companion Spec:** [`companion-windows/README.md`](./companion-windows/README.md)
 
 ---
 

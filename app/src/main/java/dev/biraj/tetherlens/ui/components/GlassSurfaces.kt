@@ -1,17 +1,29 @@
 package dev.biraj.tetherlens.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,9 +31,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -46,12 +60,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -61,6 +76,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -70,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.biraj.tetherlens.R
 import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
+import kotlinx.coroutines.launch
 
 @Composable
 fun LightReflectionBackdrop(
@@ -90,20 +109,32 @@ fun LightReflectionBackdrop(
 }
 
 /**
- * Tactile 110ms press scale feedback (zero bounce).
+ * Apple Fluid-style interruptible spring press compression.
+ * Listens passively at the pointer layer so child clickables/buttons work unmodified.
  */
-fun Modifier.tactilePressScale(pressedScale: Float = 0.985f): Modifier = composed {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
+fun Modifier.tactilePressScale(pressedScale: Float = 0.97f): Modifier = composed {
+    var isPressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (isPressed) pressedScale else 1f,
-        animationSpec = tween(durationMillis = 110),
-        label = "tactileScale"
+        animationSpec = spring(
+            dampingRatio = if (isPressed) 0.85f else 0.65f,
+            stiffness = if (isPressed) Spring.StiffnessHigh else Spring.StiffnessMedium
+        ),
+        label = "tactileSpringScale"
     )
-    this.graphicsLayer {
-        scaleX = scale
-        scaleY = scale
-    }
+    this
+        .pointerInput(pressedScale) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                isPressed = true
+                waitForUpOrCancellation()
+                isPressed = false
+            }
+        }
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
 }
 
 @Composable
@@ -184,8 +215,9 @@ fun VaultSectionHeader(
 }
 
 /**
- * Crisp card surface: elevated Hero cards get a refined Double-Bezel machined tray;
- * grouped list cards use a clean single hairline enclosure to avoid visual clutter.
+ * Crisp card surface with fluid spring-damped size transitions:
+ * Elevated Hero cards get a refined Double-Bezel machined tray;
+ * grouped list cards use a clean single hairline enclosure.
  */
 @Composable
 fun SpecularGlassCard(
@@ -196,6 +228,10 @@ fun SpecularGlassCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalReflectionPalette.current
+    val sizeSpring = spring<androidx.compose.ui.unit.IntSize>(
+        dampingRatio = 0.86f,
+        stiffness = Spring.StiffnessMediumLow
+    )
 
     if (elevated) {
         val outerShape = RoundedCornerShape(cornerRadius)
@@ -227,6 +263,7 @@ fun SpecularGlassCard(
                     .clip(innerShape)
                     .background(palette.glassSurfaceElevated)
                     .border(BorderStroke(1.dp, palette.specularTopBorder), innerShape)
+                    .animateContentSize(animationSpec = sizeSpring)
                     .padding(contentPadding)
             ) {
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
@@ -246,6 +283,7 @@ fun SpecularGlassCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .animateContentSize(animationSpec = sizeSpring)
                     .padding(contentPadding)
             ) {
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
@@ -257,7 +295,7 @@ fun SpecularGlassCard(
 }
 
 /**
- * Clean, zero-checkmark segmented pill selector (no sluggish animation or bulky M3 icons).
+ * iOS UISegmentedControl-inspired pill selector with a spring-gliding thumb and tactile press.
  */
 @Composable
 fun CalmSegmentedBar(
@@ -266,9 +304,13 @@ fun CalmSegmentedBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (options.isEmpty()) return
     val palette = LocalReflectionPalette.current
+    val haptic = LocalHapticFeedback.current
     val trayBg = if (palette.isDark) Color(0xFF11151F) else Color(0xFFE9EDF5)
     val thumbBg = if (palette.isDark) Color(0xFF202738) else Color(0xFFFFFFFF)
+    val safeIndex = selectedIndex.coerceIn(0, options.lastIndex)
+    val gap = 4.dp
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -276,32 +318,74 @@ fun CalmSegmentedBar(
         color = trayBg,
         border = BorderStroke(1.dp, palette.hairline)
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(3.dp)
         ) {
-            options.forEachIndexed { index, label ->
-                val selected = index == selectedIndex
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(11.dp))
-                        .clickable { onSelect(index) },
-                    shape = RoundedCornerShape(11.dp),
-                    color = if (selected) thumbBg else Color.Transparent,
-                    border = if (selected) BorderStroke(1.dp, palette.bezelRim) else null,
-                    shadowElevation = if (selected && !palette.isDark) 1.dp else 0.dp
-                ) {
+            val totalWidth = maxWidth
+            val count = options.size
+            val segmentWidth = ((totalWidth - gap * (count - 1)) / count).coerceAtLeast(0.dp)
+            val thumbOffset by animateDpAsState(
+                targetValue = (segmentWidth + gap) * safeIndex,
+                animationSpec = spring(
+                    dampingRatio = 0.82f,
+                    stiffness = 460f
+                ),
+                label = "segmentedThumbOffset"
+            )
+
+            // Gliding elevated thumb
+            Surface(
+                modifier = Modifier
+                    .offset(x = thumbOffset)
+                    .width(segmentWidth)
+                    .height(36.dp),
+                shape = RoundedCornerShape(11.dp),
+                color = thumbBg,
+                border = BorderStroke(1.dp, palette.bezelRim),
+                shadowElevation = if (!palette.isDark) 1.5.dp else 0.dp
+            ) {}
+
+            // Interactive labels above thumb
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(gap)
+            ) {
+                options.forEachIndexed { index, label ->
+                    val selected = index == safeIndex
+                    val labelColor by animateColorAsState(
+                        targetValue = if (selected) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        animationSpec = tween(durationMillis = 160),
+                        label = "segmentLabelColor"
+                    )
+                    val interactionSource = remember { MutableInteractionSource() }
                     Box(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(36.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .tactilePressScale(pressedScale = 0.96f)
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null
+                            ) {
+                                if (index != safeIndex) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelect(index)
+                                }
+                            }
+                            .padding(horizontal = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = labelColor,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
@@ -330,6 +414,7 @@ fun VaultListRow(
     val rowModifier = if (onClick != null) {
         modifier
             .fillMaxWidth()
+            .tactilePressScale(pressedScale = 0.985f)
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 10.dp)
@@ -395,31 +480,62 @@ fun SpecularStatusPill(
     accentColor: Color,
     backgroundColor: Color,
     showDot: Boolean = true,
+    pulseDot: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val animatedAccent by animateColorAsState(
+        targetValue = accentColor,
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+        label = "pillAccent"
+    )
+    val animatedBg by animateColorAsState(
+        targetValue = backgroundColor,
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+        label = "pillBg"
+    )
+
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(999.dp),
-        color = backgroundColor,
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f))
+        color = animatedBg,
+        border = BorderStroke(1.dp, animatedAccent.copy(alpha = 0.28f))
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (showDot) {
+                val dotScale = if (pulseDot) {
+                    val infiniteTransition = rememberInfiniteTransition(label = "liveDotPulse")
+                    val pulse by infiniteTransition.animateFloat(
+                        initialValue = 0.85f,
+                        targetValue = 1.18f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 1200),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "dotScale"
+                    )
+                    pulse
+                } else {
+                    1f
+                }
                 Box(
                     modifier = Modifier
                         .size(7.dp)
+                        .graphicsLayer {
+                            scaleX = dotScale
+                            scaleY = dotScale
+                        }
                         .clip(CircleShape)
-                        .background(accentColor)
+                        .background(animatedAccent)
                 )
                 Spacer(Modifier.width(6.dp))
             }
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelMedium,
-                color = accentColor,
+                color = animatedAccent,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
@@ -431,11 +547,26 @@ fun SpecularStatusPill(
 @Composable
 fun TetherLensEmblem(
     size: Dp = 36.dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
     val palette = LocalReflectionPalette.current
+    val haptic = LocalHapticFeedback.current
+    val emblemModifier = if (onClick != null) {
+        modifier
+            .size(size)
+            .tactilePressScale(pressedScale = 0.92f)
+            .clip(RoundedCornerShape(size * 0.28f))
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
+    } else {
+        modifier.size(size)
+    }
+
     Surface(
-        modifier = modifier.size(size),
+        modifier = emblemModifier,
         shape = RoundedCornerShape(size * 0.28f),
         color = Color(0xFFF3F7FF),
         border = BorderStroke(1.dp, palette.bezelRim),
@@ -581,7 +712,9 @@ fun UsbPreferencesHelperSheet(
                         onDismiss()
                         onOpenConnectedDevices()
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .tactilePressScale(),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                 ) {
                     Text("Connected Devices", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
@@ -591,7 +724,9 @@ fun UsbPreferencesHelperSheet(
                         onDismiss()
                         onOpenTethering()
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .tactilePressScale(),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                 ) {
                     Text("Tethering Settings", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
@@ -608,7 +743,9 @@ fun UsbPreferencesHelperSheet(
                         if (!sheetState.isVisible) onDismiss()
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .tactilePressScale(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = Color.White

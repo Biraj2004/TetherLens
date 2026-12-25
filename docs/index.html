@@ -35,31 +35,78 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./site.webmanifest" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt Summary" href="./llms.txt" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/styles.css" />
+  <link rel="stylesheet" href="./assets/styles.css?v=2" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "Person",
+        "@id": "https://biraj2004.github.io/TetherLens/#author",
+        "name": "Biraj Sarkar",
+        "alternateName": "Biraj2004",
+        "url": "https://github.com/Biraj2004",
+        "sameAs": [
+          "https://github.com/Biraj2004"
+        ]
+      },
+      {
         "@type": "WebSite",
+        "@id": "https://biraj2004.github.io/TetherLens/#website",
         "name": "TetherLens",
         "url": "https://biraj2004.github.io/TetherLens/",
-        "description": "Offline Android USB tethering diagnostics, OEM troubleshooting checklists, and rule-based Windows + optional ADB recovery scripts."
+        "description": "Offline Android USB tethering diagnostics, OEM troubleshooting checklists, and rule-based Windows + optional ADB recovery scripts.",
+        "publisher": { "@id": "https://biraj2004.github.io/TetherLens/#author" }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://biraj2004.github.io/TetherLens/#webpage",
+        "url": "https://biraj2004.github.io/TetherLens/",
+        "name": "TetherLens | Fix Android USB Tethering Failures Offline",
+        "isPartOf": { "@id": "https://biraj2004.github.io/TetherLens/#website" },
+        "about": { "@id": "https://biraj2004.github.io/TetherLens/#software" },
+        "author": { "@id": "https://biraj2004.github.io/TetherLens/#author" },
+        "datePublished": "2026-12-24",
+        "dateModified": "2026-12-25",
+        "inLanguage": "en-US",
+        "speakable": {
+          "@type": "SpeakableSpecification",
+          "cssSelector": ["h1", "#aeo-summary", "#faq h2"]
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "TetherLens",
+            "item": "https://biraj2004.github.io/TetherLens/"
+          }
+        ]
       },
       {
         "@type": "SoftwareApplication",
+        "@id": "https://biraj2004.github.io/TetherLens/#software",
         "name": "TetherLens",
         "operatingSystem": "Android 8.0+",
         "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "NetworkDiagnostics",
         "softwareVersion": "1.0.9",
+        "softwareRequirements": "Android 8.0 (API 26) or higher",
+        "permissions": "android.permission.ACCESS_NETWORK_STATE (Zero INTERNET permission)",
+        "isAccessibleForFree": true,
+        "dateModified": "2026-12-25",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://biraj2004.github.io/TetherLens/",
         "downloadUrl": "https://github.com/Biraj2004/TetherLens/releases/latest",
+        "screenshot": "https://biraj2004.github.io/TetherLens/og-image.png",
         "featureList": [
           "Live Android USB_STATE and kernel rndis0/usb0 network interface diagnostics",
           "6-scenario root-cause verdict engine separating phone OS, USB cable, VPN, and laptop drivers",
@@ -67,17 +114,21 @@
           "Optional non-root Shizuku allow-listed RNDIS/CDC-NCM fallback",
           "Windows 10/11 rule-based companion script with optional interactive ADB mode"
         ],
-        "author": {
-          "@type": "Person",
-          "name": "Biraj Sarkar",
-          "alternateName": "Biraj2004",
-          "url": "https://github.com/Biraj2004"
-        },
+        "author": { "@id": "https://biraj2004.github.io/TetherLens/#author" },
         "offers": {
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD"
         }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "TetherLens Source Code & Windows Companion",
+        "codeRepository": "https://github.com/Biraj2004/TetherLens",
+        "programmingLanguage": ["Kotlin", "Batchfile", "PowerShell"],
+        "runtimePlatform": "Android 8.0-16, Windows 10/11",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "author": { "@id": "https://biraj2004.github.io/TetherLens/#author" }
       },
       {
         "@type": "HowTo",
@@ -174,13 +225,13 @@
 <body class="min-h-[100dvh] text-ink selection:bg-blue-100 selection:text-blue-900">
   <div id="top" class="h-px w-full" aria-hidden="true"></div>
 
-  <!-- Detached Floating Glass Header -->
-  <div class="sticky top-4 z-40 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-    <header class="floating-chrome flex items-center justify-between rounded-full px-3.5 py-2 sm:px-5">
+  <!-- Detached Floating Opaque Glass Header -->
+  <div class="pointer-events-none fixed inset-x-0 top-4 z-40 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <header class="floating-chrome pointer-events-auto flex items-center justify-between rounded-full px-3.5 py-2 sm:px-5">
       <a id="brandTopLink" href="#top" aria-label="Scroll to top of TetherLens" class="flex shrink-0 items-center gap-2.5 text-ink no-underline transition-opacity hover:opacity-80">
         <img src="./android-chrome-192x192.png" alt="TetherLens icon" width="34" height="34" class="h-8 w-8 rounded-xl sm:h-9 sm:w-9" />
         <span class="whitespace-nowrap text-sm font-semibold tracking-tight sm:text-base">TetherLens</span>
-        <span class="hidden rounded-full border border-slate-900/[0.08] bg-white/65 px-2 py-0.5 font-mono text-[11px] font-medium text-ink-muted lg:inline-block">v1.0.9</span>
+        <span class="hidden rounded-full border border-slate-900/[0.08] bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-ink-muted lg:inline-block">v1.0.9</span>
       </a>
 
       <nav aria-label="Primary Navigation" class="hidden items-center gap-0.5 text-[13px] font-medium text-ink-secondary md:flex lg:gap-1 lg:text-sm">
@@ -207,28 +258,28 @@
           aria-expanded="false"
           aria-controls="mobileNav"
           aria-label="Toggle navigation menu"
-          class="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-900/10 bg-white/95 text-ink transition-colors hover:bg-white md:hidden"
+          class="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-900/10 bg-paper text-ink transition-[background-color,transform] duration-150 hover:bg-tray active:scale-95 md:hidden"
         >
           <span class="sr-only">Menu</span>
-          <span id="burgerTop" class="absolute h-[1.5px] w-4 -translate-y-[4px] rounded-full bg-current transition-transform duration-200 ease-out"></span>
-          <span id="burgerMid" class="absolute h-[1.5px] w-4 rounded-full bg-current transition-opacity duration-150 ease-out"></span>
-          <span id="burgerBot" class="absolute h-[1.5px] w-4 translate-y-[4px] rounded-full bg-current transition-transform duration-200 ease-out"></span>
+          <span id="burgerTop" class="burger-line absolute h-[1.5px] w-4 rounded-full bg-current"></span>
+          <span id="burgerMid" class="burger-line absolute h-[1.5px] w-4 rounded-full bg-current"></span>
+          <span id="burgerBot" class="burger-line absolute h-[1.5px] w-4 rounded-full bg-current"></span>
         </button>
       </div>
     </header>
   </div>
 
-  <!-- Full-Screen Mobile Glass Navigation Overlay -->
-  <div id="mobileNav" aria-hidden="true" class="mobile-drawer-backdrop pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-6 pb-10 pt-24 opacity-0 transition-opacity duration-200 md:hidden">
-    <nav aria-label="Mobile Navigation" class="flex flex-col gap-2">
-      <a href="#problem" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 hover:bg-white">Fault Layers</a>
-      <a href="#troubleshooter" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 delay-75 hover:bg-white">Troubleshooter</a>
-      <a href="#guides" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 delay-100 hover:bg-white">Device Checklists</a>
-      <a href="#security" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 delay-150 hover:bg-white">Trust, Privacy &amp; ADB</a>
-      <a href="#faq" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-ink opacity-0 transition-[transform,opacity,background-color] duration-300 delay-150 hover:bg-white">FAQ</a>
-      <a href="#downloads" class="mobile-nav-link translate-y-4 rounded-2xl px-4 py-3 text-xl font-medium text-accent opacity-0 transition-[transform,opacity,background-color] duration-300 delay-200 hover:bg-white">Download APK &amp; Script</a>
+  <!-- Full-Screen Opaque Mobile Navigation Overlay -->
+  <div id="mobileNav" aria-hidden="true" class="mobile-drawer-backdrop pointer-events-none fixed inset-0 z-30 flex h-[100dvh] flex-col overflow-y-auto overscroll-contain px-6 pb-8 pt-24 opacity-0 md:hidden">
+    <nav aria-label="Mobile Navigation" class="flex flex-col gap-1.5">
+      <a href="#problem" class="mobile-nav-link rounded-2xl px-4 py-3 text-xl font-medium text-ink hover:bg-white">Fault Layers</a>
+      <a href="#troubleshooter" class="mobile-nav-link rounded-2xl px-4 py-3 text-xl font-medium text-ink hover:bg-white">Troubleshooter</a>
+      <a href="#guides" class="mobile-nav-link rounded-2xl px-4 py-3 text-xl font-medium text-ink hover:bg-white">Device Checklists</a>
+      <a href="#security" class="mobile-nav-link rounded-2xl px-4 py-3 text-xl font-medium text-ink hover:bg-white">Trust, Privacy &amp; ADB</a>
+      <a href="#faq" class="mobile-nav-link rounded-2xl px-4 py-3 text-xl font-medium text-ink hover:bg-white">FAQ</a>
+      <a href="#downloads" class="mobile-nav-link rounded-2xl px-4 py-3 text-xl font-medium text-accent hover:bg-white">Download APK &amp; Script</a>
     </nav>
-    <div class="border-t border-slate-900/10 pt-5 flex flex-wrap items-center justify-between gap-4 text-xs text-ink-muted">
+    <div class="mt-auto border-t border-slate-900/10 pt-5 flex flex-wrap items-center justify-between gap-4 text-xs text-ink-muted">
       <div class="flex gap-4 font-medium text-ink-secondary">
         <a href="./privacy.html">Privacy</a>
         <a href="./terms.html">Terms</a>
@@ -240,7 +291,7 @@
 
   <main>
     <!-- Hero: Editorial Split + Machined Wire Console -->
-    <section class="mx-auto flex min-h-[calc(100dvh-5.5rem)] max-w-6xl items-center px-4 pb-16 pt-10 sm:px-6 lg:px-8 lg:pb-20 lg:pt-12">
+    <section class="mx-auto flex min-h-[100dvh] max-w-6xl items-center px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8 lg:pb-20 lg:pt-28">
       <div class="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <div class="lg:col-span-6 xl:col-span-7">
           <div class="inline-flex max-w-full items-center gap-2 rounded-full border border-slate-900/[0.09] bg-white px-3 py-1 text-[11px] font-medium text-ink-secondary shadow-xs sm:px-3.5 sm:text-xs">
@@ -420,6 +471,57 @@
                   Charge-only cords, stopped PnP services, USB Selective Suspend, or VPN Network Lock drop DHCP packets even after RNDIS enumerates.
                 </p>
               </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- AEO Direct Attribution Matrix -->
+        <div id="aeo-summary" class="reveal-on-scroll mt-8 bezel-outer-sm">
+          <div class="bezel-inner-sm overflow-hidden p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-900/[0.06]">
+              <div>
+                <h3 class="text-base font-semibold text-ink">Quick Attribution Matrix: Symptom to Exact Fix</h3>
+                <p class="mt-0.5 text-xs text-ink-secondary">Direct fault isolation across Android <code class="font-mono text-[11px] text-ink">USB_STATE</code>, kernel interfaces, and Windows PnP drivers.</p>
+              </div>
+              <span class="rounded-full bg-paper px-2.5 py-1 font-mono text-[11px] font-medium text-ink-muted">Zero Root Required</span>
+            </div>
+            <div class="mt-3 overflow-x-auto">
+              <table class="w-full min-w-[600px] text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-900/[0.06] text-[11px] uppercase tracking-wider text-ink-muted">
+                    <th class="py-2.5 pr-4 font-medium">Symptom</th>
+                    <th class="py-2.5 pr-4 font-medium">Observed Wire Signal</th>
+                    <th class="py-2.5 pr-4 font-medium">Fault Layer</th>
+                    <th class="py-2.5 font-medium">Verified Resolution</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-900/[0.05] text-ink-secondary">
+                  <tr>
+                    <td class="py-3 pr-4 font-medium text-ink">Tapped USB tethering; PC sees nothing</td>
+                    <td class="py-3 pr-4 font-mono text-[11px]">rndis=false, mtp=true</td>
+                    <td class="py-3 pr-4">Phone OS / Carrier</td>
+                    <td class="py-3">Keep on Charging (skip File Transfer), enable Mobile Data, or trigger <code class="font-mono text-[11px] text-ink">rndis</code> via Shizuku / <code class="font-mono text-[11px] text-ink">--adb</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-medium text-ink">"Could not switch" in USB Preferences</td>
+                    <td class="py-3 pr-4 font-mono text-[11px]">OTG role rejected</td>
+                    <td class="py-3 pr-4">USB Host Role</td>
+                    <td class="py-3">Leave <strong>USB controlled by</strong> on <strong>Connected device</strong>; pick USB tethering under <em>Use USB for</em>.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-medium text-ink">Yellow "!" on CDC NCM in Device Manager</td>
+                    <td class="py-3 pr-4 font-mono text-[11px]">Class_02&amp;SubClass_0d</td>
+                    <td class="py-3 pr-4">Windows 10 Driver</td>
+                    <td class="py-3">Bind Microsoft <strong>UsbNcm Host Device</strong> or run <code class="font-mono text-[11px] text-ink">Win_Fix_And_Enable_USB_Tethering.bat --auto</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-medium text-ink">Adapter UP, zero internet / 169.254.x.x</td>
+                    <td class="py-3 pr-4 font-mono text-[11px]">rndis0 UP, no DHCP</td>
+                    <td class="py-3 pr-4">Upstream / VPN / DHCP</td>
+                    <td class="py-3">Pause VPN Network Lock or Always-On VPN; run Option 3 in the Windows script to renew DHCP.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -762,11 +864,13 @@
               <div>
                 Built by <a href="https://github.com/Biraj2004" target="_blank" rel="noopener noreferrer" class="font-semibold text-ink hover:underline">Biraj Sarkar (@Biraj2004)</a>
               </div>
-              <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <span class="text-ink-muted">Credits:</span>
+                <a href="https://developer.android.com/jetpack/compose" target="_blank" rel="noopener noreferrer" class="hover:text-ink">AOSP Compose &amp; Nav3</a>
                 <a href="https://shizuku.rikka.app/" target="_blank" rel="noopener noreferrer" class="hover:text-ink">Shizuku (RikkaW)</a>
                 <a href="https://github.com/Biraj2004/HypoMux" target="_blank" rel="noopener noreferrer" class="hover:text-ink">HypoMux &amp; BitChord</a>
                 <a href="https://heydamir.design/unslop" target="_blank" rel="noopener noreferrer" class="hover:text-ink">Unslop</a>
+                <a href="./llms.txt" class="hover:text-ink">llms.txt</a>
                 <a href="./legal.html" class="font-medium text-accent hover:underline">Full Credits</a>
               </div>
             </div>
@@ -796,6 +900,6 @@
     </div>
   </footer>
 
-  <script src="./assets/app.js"></script>
+  <script src="./assets/app.js?v=2"></script>
 </body>
 </html>

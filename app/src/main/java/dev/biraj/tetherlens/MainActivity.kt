@@ -8,6 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -41,6 +44,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
@@ -80,6 +86,7 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
                 val scope = rememberCoroutineScope()
                 val palette = LocalReflectionPalette.current
+                val haptic = LocalHapticFeedback.current
                 val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                 var showUsbHelperSheet by remember { mutableStateOf(false) }
 
@@ -138,9 +145,22 @@ class MainActivity : ComponentActivity() {
                                         TOP_LEVEL_ROUTES.forEach { route ->
                                             val selected = route == topLevelBackStack.topLevelKey
                                             val activeColor = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
+                                            val iconScale by animateFloatAsState(
+                                                targetValue = if (selected) 1.08f else 1f,
+                                                animationSpec = spring(
+                                                    dampingRatio = 0.70f,
+                                                    stiffness = Spring.StiffnessMedium
+                                                ),
+                                                label = "navIconScale"
+                                            )
                                             NavigationBarItem(
                                                 selected = selected,
-                                                onClick = { topLevelBackStack.addTopLevel(route) },
+                                                onClick = {
+                                                    if (!selected) {
+                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    }
+                                                    topLevelBackStack.addTopLevel(route)
+                                                },
                                                 colors = NavigationBarItemDefaults.colors(
                                                     selectedIconColor = activeColor,
                                                     selectedTextColor = activeColor,
@@ -151,7 +171,11 @@ class MainActivity : ComponentActivity() {
                                                 icon = {
                                                     Icon(
                                                         imageVector = route.icon,
-                                                        contentDescription = route.label
+                                                        contentDescription = route.label,
+                                                        modifier = Modifier.graphicsLayer {
+                                                            scaleX = iconScale
+                                                            scaleY = iconScale
+                                                        }
                                                     )
                                                 },
                                                 label = {

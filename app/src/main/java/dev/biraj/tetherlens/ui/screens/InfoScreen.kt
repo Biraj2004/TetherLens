@@ -50,10 +50,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.biraj.tetherlens.BuildConfig
 import dev.biraj.tetherlens.core.SettingsNavigator
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
@@ -61,6 +63,7 @@ import dev.biraj.tetherlens.ui.components.SpecularStatusPill
 import dev.biraj.tetherlens.ui.components.TetherLensEmblem
 import dev.biraj.tetherlens.ui.components.VaultListRow
 import dev.biraj.tetherlens.ui.components.VaultSectionHeader
+import dev.biraj.tetherlens.ui.components.tactilePressScale
 import dev.biraj.tetherlens.ui.theme.JetBrainsMono
 import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
 import kotlinx.coroutines.launch
@@ -134,7 +137,10 @@ fun InfoScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                TetherLensEmblem(size = 64.dp)
+                TetherLensEmblem(
+                    size = 64.dp,
+                    onClick = { onShowMessage("TetherLens v${BuildConfig.VERSION_NAME} · 100% Offline & Auditable") }
+                )
                 Spacer(Modifier.height(10.dp))
                 Text(
                     text = "TetherLens",
@@ -295,8 +301,14 @@ fun InfoScreen(
                 HorizontalDivider(color = palette.hairline)
                 CreditRow(
                     name = "HypoMux & BitChord",
-                    detail = "Hardware-console telemetry hierarchy and glass token craft",
-                    onClick = { openLink("https://github.com/Biraj2004/bitchord-flac-addon") }
+                    detail = "Light & Reflections specular craft and Windows companion context",
+                    onClick = { openLink("https://github.com/Biraj2004/HypoMux") }
+                )
+                HorizontalDivider(color = palette.hairline)
+                CreditRow(
+                    name = "Apple Fluid Interfaces & Motion Principles",
+                    detail = "Reference for interruptible spring physics and natural tactile feedback",
+                    onClick = { openLink("https://developer.apple.com/design/human-interface-guidelines/motion") }
                 )
                 HorizontalDivider(color = palette.hairline)
                 CreditRow(
@@ -376,7 +388,9 @@ fun InfoScreen(
                     ) {
                         OutlinedButton(
                             onClick = { openLink(doc.webUrl) },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .tactilePressScale(),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                         ) {
                             Icon(
@@ -397,7 +411,9 @@ fun InfoScreen(
                                     }
                                 }
                             },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .tactilePressScale(),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
@@ -422,8 +438,10 @@ private fun CreditRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tactilePressScale(pressedScale = 0.985f)
+            .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 9.dp),
+            .padding(horizontal = 4.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {

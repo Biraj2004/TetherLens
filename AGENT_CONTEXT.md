@@ -22,8 +22,8 @@ TetherLens diagnoses silent USB tethering failures between Android phones and Wi
   - Dynamically inspects `Build.MANUFACTURER` via `GuideContent.detectDefaultBrand(...)` (`OemBrand`: Vivo/iQOO, OPPO/Realme/OnePlus, Samsung, Xiaomi/POCO/Redmi, Pixel/Stock).
   - Routes **SIM & Mobile Data**, **Hotspot & Tethering**, **USB Preferences**, **VPN**, and **Developer Options** to manufacturer-native activities first (for example `android.settings.MOBILE_NETWORK_LIST` and `android.settings.VIVO_TETHER_SETTINGS` rather than legacy AOSP stubs) while verifying `exported == true` before launching.
 - **Navigation & Design System (`ui/`):**
-  - Navigation 3 `NavDisplay` uses `EnterTransition.None togetherWith ExitTransition.None` across all top-level routes (`DiagnoseRoute`, `GuidesRoute`, `BridgeRoute`, `InfoRoute`) for instantaneous tab switching.
-  - Shared `Theme.kt`, `Type.kt` (`PlusJakartaSans` + `JetBrainsMono`), and `GlassSurfaces.kt` implement an Obsidian Dark / Daylight Paper theme with Cobalt accents, subtle status-bar fade scrim, `CalmSegmentedBar`, grouped `VaultListRow` lists, and read-first numbered guide cards (zero checkbox clutter).
+  - Navigation 3 `NavDisplay` uses `EnterTransition.None togetherWith ExitTransition.None` across all top-level routes (`DiagnoseRoute`, `GuidesRoute`, `BridgeRoute`, `InfoRoute`) for instantaneous tab switching, paired with spring-scaled navigation icon selection and haptic feedback.
+  - Shared `Theme.kt`, `Type.kt` (`PlusJakartaSans` + `JetBrainsMono`), and `GlassSurfaces.kt` implement an Obsidian Dark / Daylight Paper theme with Cobalt accents, subtle status-bar fade scrim, iOS-inspired spring-gliding `CalmSegmentedBar`, passive `pointerInput` `tactilePressScale` spring compression, `animateContentSize` fluid card transitions, grouped `VaultListRow` lists, and read-first numbered guide cards (zero checkbox clutter).
   - `TetherLensEmblem` composites both `ic_launcher_background` and `ic_launcher_foreground` so in-app branding preserves the exact original icon in Dark and Light modes alongside `ic_launcher_monochrome.xml`.
 - **Optional Non-Root Bridge (`core/ShizukuBridge.kt` & `shizuku/UsbBridgeService.kt`):**
   - Never required for core diagnostics. When user-authorized via Shizuku, `UsbBridgeService` enforces a strict allow-list (`rndis`, `ncm`, `mtp`, or charging reset) via volatile `svc usb setFunctions` calls that revert cleanly on cable disconnect or reboot.
@@ -53,7 +53,7 @@ TetherLens diagnoses silent USB tethering failures between Android phones and Wi
   - `TetherLens-<tag>.aab` (Play Console bundle; `targetSdk 36`, R8 + resource shrinking enabled, zero `INTERNET` permission, Data Safety: None collected / None shared)
   - `SHA256SUMS.txt`
 
-### Path-Filtered CI & Dynamic Version Bumping
+### Path-Filtered CI, Docs Site & Dynamic Version Bumping
 - `.github/workflows/android-ci.yml` triggers on `main` only when Android/Gradle files change (`app/**`, `gradle/**`, `*.gradle.kts`, `gradle.properties`, `gradlew*`), preventing website/README/doc edits from running Android CI.
-- `.github/workflows/pages.yml` deploys `docs/` cleanly when `docs/**` changes.
+- `.github/workflows/pages.yml` deploys `docs/` cleanly when `docs/**` changes (opaque fixed floating header, scroll-locked mobile drawer, Tailwind CSS v4 bundle, JSON-LD `@graph` + `SpeakableSpecification`, `llms.txt`, and `sitemap.xml`).
 - `scripts/bump-patch-version.ps1` and `.github/workflows/bump-patch-release.yml` calculate the next semantic version dynamically from `max(latest v*.*.* tag, app/build.gradle.kts)` and update `app/build.gradle.kts`, `docs/index.html`, and `docs/sitemap.xml` without hardcoded version strings.
