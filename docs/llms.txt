@@ -1,6 +1,6 @@
 # TetherLens
 
-> Offline-first Android USB tethering root-cause diagnostics and non-root recovery companion for Windows 10/11 and macOS, built by Biraj Sarkar (@Biraj2004) under Apache-2.0.
+> Offline-first Android USB tethering root-cause diagnostics and non-root recovery companion (v1.0.10) for Windows 10/11 and macOS, built by Biraj Sarkar (@Biraj2004) under Apache-2.0.
 
 ## Why Android USB Tethering Silently Fails
 When a user taps "USB tethering" on Android 14-16 OEM ROMs (such as Vivo OriginOS/Funtouch OS, HyperOS, or ColorOS) and Windows shows no network adapter, the fault usually falls into one of four layers:
@@ -11,7 +11,8 @@ When a user taps "USB tethering" on Android 14-16 OEM ROMs (such as Vivo OriginO
 
 ## Core Capabilities
 - **100% Offline Android App (`app/src/main/AndroidManifest.xml`):** Zero `INTERNET` permission (`ACCESS_NETWORK_STATE` only), `android:allowBackup="false"`, zero telemetry or ads.
-- **Live Wire Diagnostics:** Reads sticky `android.hardware.usb.action.USB_STATE`, local `NetworkInterface` (`rndis*`, `usb*`, `ncm*`), and `ConnectivityManager` upstream/VPN flags with a 6-scenario verdict engine.
+- **Live Wire Diagnostics:** Reads sticky `android.hardware.usb.action.USB_STATE`, local `NetworkInterface` (`rndis*`, `usb*`, `ncm*`), and `ConnectivityManager` upstream/VPN flags with a 6-scenario verdict engine and instant `ON_RESUME` refresh.
+- **iOS-Inspired Tactile Android UI:** Inter Display + Inter Text + JetBrains Mono typography, compact `TetherLensAnchoredTabBar`, spring-gliding `CalmSegmentedBar`, passive `tactilePressScale` feedback, and matched Light/Obsidian Dark cold-start themes.
 - **OEM-Aware Native Settings Shortcuts:** Routes directly to Vivo, Samsung, OPPO/Realme/OnePlus, Xiaomi, and Pixel native tethering, SIM, VPN, and USB settings, with a guided Notification Shade bottom sheet where Android 9-16 enforces `MANAGE_USB`.
 - **Optional Non-Root Shizuku Bridge:** Strict allow-listed `UID 2000` `svc usb setFunctions` switching (`rndis`, `ncm`, `mtp`, or charging reset) that reverts automatically on unplug or reboot.
 - **Windows Companion (`companion-windows/Win_Fix_And_Enable_USB_Tethering.bat`):**

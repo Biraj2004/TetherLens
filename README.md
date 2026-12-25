@@ -56,11 +56,11 @@ Most guides blame missing laptop drivers. In reality, on modern Android (includi
 
 | Screen / Capability | Privilege Needed | Description |
 | :--- | :--- | :--- |
-| **Diagnose Screen** | Standard App (No Special Perm) | Reads sticky `android.hardware.usb.action.USB_STATE` (`connected`, `configured`, `mtp`, `rndis`, `ncm`), kernel network interfaces (`rndis0`, `usb0`, IPv4/IPv6, MTU), and upstream Cellular / Wi-Fi / VPN state with a 6-scenario Root-Cause Verdict engine. |
-| **One-Tap Native OS Shortcuts** | Standard App (No Special Perm) | OEM-aware Intent routing (`Vivo OriginOS`, `OPPO/OnePlus ColorOS`, `Samsung One UI`, `Xiaomi HyperOS`, `Pixel`) directly to native **Hotspot & Tethering**, **USB Preferences**, **SIM & Mobile Network** (`MOBILE_NETWORK_LIST`), **VPN**, and **Developer Options**. |
-| **Checkable Sequential Guides** | Standard App (No Special Perm) | Tailored phone checklists (*Vivo/iQOO, OPPO/Realme/OnePlus, Samsung, Xiaomi/HyperOS, Pixel/Stock*) plus Windows 10/11 and macOS checklists. |
+| **Diagnose Screen** | Standard App (No Special Perm) | Reads sticky `android.hardware.usb.action.USB_STATE` (`connected`, `configured`, `mtp`, `rndis`, `ncm`), kernel network interfaces (`rndis0`, `usb0`, IPv4/IPv6, MTU), and upstream Cellular / Wi-Fi / VPN state with a 6-scenario Root-Cause Verdict engine and instant `ON_RESUME` refresh when returning from Settings. |
+| **One-Tap Native OS Shortcuts** | Standard App (No Special Perm) | OEM-aware Intent routing (`Vivo OriginOS`, `OPPO/OnePlus ColorOS`, `Samsung One UI`, `Xiaomi HyperOS`, `Pixel`) directly to native **Hotspot & Tethering**, **SIM & Mobile Data**, **VPN**, and **Developer Options**, plus a guided **How to open USB Preferences** bottom sheet where Android 9–16 enforces `MANAGE_USB`. |
+| **Sequential Fix Guides** | Standard App (No Special Perm) | Clean, numbered read-first phone playbooks (*Vivo/iQOO, OPPO/Realme/OnePlus, Samsung, Xiaomi/HyperOS, Pixel/Stock*) plus Windows 10/11 and macOS playbooks paired with direct OS Settings shortcuts. |
 | **Optional Shizuku Bridge** | Optional Shizuku (No Root) | For phones whose Settings UI ignores the USB tethering switch, an optional [Shizuku](https://shizuku.rikka.app/) `UID 2000` user service switches USB to `rndis` or `ncm` with one tap via a strict allow-list (`rndis`, `ncm`, `mtp`, reset). |
-| **In-App Info & Legal Screen** | Standard App (No Special Perm) | Centered app identity, Privacy Policy, Terms of Use, Apache-2.0 License viewer, Developer profile links, and Upstream & Open-Source credits. |
+| **In-App Info & Legal Screen** | Standard App (No Special Perm) | Centered app identity, full-height Privacy Policy, Terms of Use, Apache-2.0 License sheets, Developer profile links, and Upstream & Open-Source credits. |
 | **Zero-PII Diagnostic Export** | Standard App (No Special Perm) | Copies or shares a clean diagnostic snapshot omitting IMEI, serial numbers, phone numbers, and MAC addresses. |
 
 ---
@@ -117,6 +117,7 @@ cd TetherLens
 - **AI / AEO Summary (`llms.txt`):** [`docs/llms.txt`](./docs/llms.txt)
 - **Architecture &amp; Maintainer Context:** [`AGENT_CONTEXT.md`](./AGENT_CONTEXT.md)
 - **Release History:** [`CHANGELOG.md`](./CHANGELOG.md)
+- **Privacy &amp; Security:** [`PRIVACY.md`](./PRIVACY.md) &middot; [`SECURITY.md`](./SECURITY.md) &middot; [`CONTRIBUTING.md`](./CONTRIBUTING.md)
 - **Windows Companion Spec:** [`companion-windows/README.md`](./companion-windows/README.md)
 
 ---

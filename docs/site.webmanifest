@@ -4,8 +4,8 @@
   "description": "USB Tethering Root-Cause Diagnostics and Recovery for Android, Windows, and macOS.",
   "start_url": "/TetherLens/",
   "display": "standalone",
-  "background_color": "#F5F8FE",
-  "theme_color": "#1652E6",
+  "background_color": "#F3F6FB",
+  "theme_color": "#1452E6",
   "icons": [
     {
       "src": "./android-chrome-192x192.png",

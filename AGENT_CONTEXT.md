@@ -18,9 +18,10 @@ TetherLens diagnoses silent USB tethering failures between Android phones and Wi
   - Intentionally omits `android.permission.INTERNET` and sets `android:allowBackup="false"`.
   - Reads only sticky `android.hardware.usb.action.USB_STATE`, local `NetworkInterface` entries (`rndis*`, `usb*`, `ncm*`), and `ConnectivityManager` link/transport capabilities (`ACCESS_NETWORK_STATE`).
   - Declares explicit `<queries>` entries so `resolveActivityInfo()` reliably discovers native OEM Settings activities on Android 11+ (`targetSdk 36`).
-- **Native OEM Settings Routing (`core/SettingsNavigator.kt`):**
+- **Native OEM Settings Routing (`core/SettingsNavigator.kt` & `UsbPreferencesHelperSheet`):**
   - Dynamically inspects `Build.MANUFACTURER` via `GuideContent.detectDefaultBrand(...)` (`OemBrand`: Vivo/iQOO, OPPO/Realme/OnePlus, Samsung, Xiaomi/POCO/Redmi, Pixel/Stock).
-  - Routes **SIM & Mobile Data**, **Hotspot & Tethering**, **USB Preferences**, **VPN**, and **Developer Options** to manufacturer-native activities first (for example `android.settings.MOBILE_NETWORK_LIST` and `android.settings.VIVO_TETHER_SETTINGS` rather than legacy AOSP stubs) while verifying `exported == true` before launching.
+  - Routes **SIM & Mobile Data**, **Hotspot & Tethering**, **USB Preferences**, **VPN**, and **Developer Options** to manufacturer-native activities first while checking `exported == true` and `resolved.permission` (`MANAGE_USB` boundary) before launching.
+  - When Android 9–16 blocks unprivileged access to `UsbDetailsActivity` / `UsbModeChooserActivity`, `MainActivity.kt` opens `UsbPreferencesHelperSheet` with Notification Shade instructions and direct **Connected Devices** / **Tethering Settings** shortcuts.
 - **Navigation & Design System (`ui/`):**
   - Navigation 3 `NavDisplay` uses `EnterTransition.None togetherWith ExitTransition.None` across all top-level routes (`DiagnoseRoute`, `GuidesRoute`, `BridgeRoute`, `InfoRoute`) for instantaneous tab switching, paired with a compact iOS-inspired `TetherLensAnchoredTabBar` and `LifecycleEventEffect(ON_RESUME)` instant diagnostics refresh on Settings return.
   - Shared `Theme.kt`, `Type.kt` (`InterDisplay` + `InterText` with SF Pro-inspired `cv02,cv03,cv04,cv11,tnum` features + `JetBrainsMono`), and `GlassSurfaces.kt` implement an Obsidian Dark / Daylight Paper theme with unified `ReflectionPalette` tokens, `values-night/themes.xml` dark cold-start parity, locked `TetherShapes` geometry, subtle status-bar fade scrim, iOS-inspired spring-gliding `CalmSegmentedBar`, passive `pointerInput` `tactilePressScale` spring compression, `animateContentSize` fluid card transitions, iOS-highlight `VaultListRow` lists, and read-first numbered guide cards.
@@ -55,5 +56,5 @@ TetherLens diagnoses silent USB tethering failures between Android phones and Wi
 
 ### Path-Filtered CI, Docs Site & Dynamic Version Bumping
 - `.github/workflows/android-ci.yml` triggers on `main` only when Android/Gradle files change (`app/**`, `gradle/**`, `*.gradle.kts`, `gradle.properties`, `gradlew*`), preventing website/README/doc edits from running Android CI.
-- `.github/workflows/pages.yml` deploys `docs/` cleanly when `docs/**` changes (opaque fixed floating header, scroll-locked mobile drawer, Tailwind CSS v4 bundle, JSON-LD `@graph` + `SpeakableSpecification`, `llms.txt`, and `sitemap.xml`).
+- `- `.github/workflows/pages.yml` deploys `docs/` cleanly when `docs/**` changes (100% opaque fixed floating header, scroll-locked opaque mobile drawer, `?v=2` asset cache-busting, Tailwind CSS v4 bundle, JSON-LD `@graph` + `SpeakableSpecification`, `#aeo-summary` matrix, `llms.txt`, and `sitemap.xml`).
 - `scripts/bump-patch-version.ps1` and `.github/workflows/bump-patch-release.yml` calculate the next semantic version dynamically from `max(latest v*.*.* tag, app/build.gradle.kts)` and update `app/build.gradle.kts`, `docs/index.html`, and `docs/sitemap.xml` without hardcoded version strings.
