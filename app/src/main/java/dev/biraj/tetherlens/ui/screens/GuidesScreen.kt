@@ -56,6 +56,7 @@ import dev.biraj.tetherlens.model.OemBrand
 import dev.biraj.tetherlens.ui.components.CalmSegmentedBar
 import dev.biraj.tetherlens.ui.components.CenteredScreenHeader
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
+import dev.biraj.tetherlens.ui.components.TetherShapes
 import dev.biraj.tetherlens.ui.components.VaultSectionHeader
 import dev.biraj.tetherlens.ui.components.tactilePressScale
 import dev.biraj.tetherlens.ui.theme.JetBrainsMono
@@ -86,15 +87,15 @@ fun GuidesScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
+        item(key = "guides_header") {
             CenteredScreenHeader(
                 title = "Fix Guides",
                 subtitle = "Clear sequential steps paired with what happens on the wire"
             )
         }
 
-        // Sleek checkmark-free segmented bar
-        item {
+        // Sleek gliding iOS-inspired segmented bar
+        item(key = "guides_track_bar") {
             CalmSegmentedBar(
                 options = tracks.map { it.label },
                 selectedIndex = tracks.indexOf(uiState.selectedTrack).coerceAtLeast(0),
@@ -103,7 +104,7 @@ fun GuidesScreen(
         }
 
         // Compact wrapped OEM pills with spring expand & tactile press
-        item {
+        item(key = "guides_brand_chips") {
             AnimatedVisibility(
                 visible = uiState.selectedTrack == GuideTrack.PHONE,
                 enter = expandVertically(
@@ -156,7 +157,7 @@ fun GuidesScreen(
             }
         }
 
-        item {
+        item(key = "guides_section_header") {
             VaultSectionHeader(
                 if (uiState.selectedTrack == GuideTrack.PHONE) {
                     "${uiState.selectedBrand.displayName} Playbook"
@@ -167,7 +168,7 @@ fun GuidesScreen(
         }
 
         // Single calm grouped playbook card with natural spring settle on track/brand switches
-        item {
+        item(key = "guides_playbook_card") {
             AnimatedContent(
                 targetState = uiState.selectedTrack to uiState.selectedBrand,
                 transitionSpec = {
@@ -252,7 +253,7 @@ private fun GuideStepRow(
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(
                     onClick = { onLaunchShortcut(shortcut) },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = TetherShapes.ButtonShape,
                     border = BorderStroke(1.dp, palette.bezelRim),
                     modifier = Modifier.tactilePressScale()
                 ) {

@@ -54,6 +54,7 @@ import dev.biraj.tetherlens.ui.components.CalmSegmentedBar
 import dev.biraj.tetherlens.ui.components.CenteredScreenHeader
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
 import dev.biraj.tetherlens.ui.components.SpecularStatusPill
+import dev.biraj.tetherlens.ui.components.TetherShapes
 import dev.biraj.tetherlens.ui.components.VaultSectionHeader
 import dev.biraj.tetherlens.ui.components.tactilePressScale
 import dev.biraj.tetherlens.ui.theme.JetBrainsMono
@@ -112,18 +113,18 @@ fun BridgeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
+        item(key = "bridge_header") {
             CenteredScreenHeader(
                 title = "Recovery & Report",
                 subtitle = "Optional non-root USB switch plus safe diagnostic export"
             )
         }
 
-        item {
+        item(key = "shizuku_section") {
             VaultSectionHeader("Optional Shizuku Fallback")
         }
 
-        item {
+        item(key = "shizuku_card") {
             SpecularGlassCard(elevated = true) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -137,7 +138,7 @@ fun BridgeScreen(
                         Icon(
                             imageVector = Icons.Rounded.AutoFixHigh,
                             contentDescription = null,
-                            tint = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
+                            tint = palette.accentText
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
@@ -218,7 +219,7 @@ fun BridgeScreen(
                         Button(
                             onClick = { SettingsNavigator.openShizukuOrStore(context) },
                             colors = btnColors,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = TetherShapes.ButtonShape,
                             modifier = primaryModifier
                         ) {
                             Text(
@@ -235,7 +236,7 @@ fun BridgeScreen(
                                 onRequestShizukuPermission()
                             },
                             colors = btnColors,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = TetherShapes.ButtonShape,
                             modifier = primaryModifier
                         ) {
                             Text(
@@ -253,7 +254,7 @@ fun BridgeScreen(
                             },
                             enabled = !shizuku.isExecuting,
                             colors = btnColors,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = TetherShapes.ButtonShape,
                             modifier = primaryModifier
                         ) {
                             Text(
@@ -271,7 +272,7 @@ fun BridgeScreen(
 
                     OutlinedButton(
                         onClick = { SettingsNavigator.openDeveloperOptions(context) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = TetherShapes.ButtonShape,
                         border = BorderStroke(1.dp, palette.bezelRim),
                         modifier = Modifier
                             .weight(1f)
@@ -302,7 +303,7 @@ fun BridgeScreen(
                             Text(
                                 text = msg,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
-                                color = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
+                                color = palette.accentText
                             )
                         }
                     }
@@ -310,11 +311,11 @@ fun BridgeScreen(
             }
         }
 
-        item {
+        item(key = "export_section") {
             VaultSectionHeader("Zero-PII Snapshot Export")
         }
 
-        item {
+        item(key = "export_card") {
             SpecularGlassCard {
                 Text(
                     text = "Share Diagnostic Summary",
@@ -346,7 +347,7 @@ fun BridgeScreen(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = Color.White
                         ),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = TetherShapes.ButtonShape,
                         modifier = Modifier
                             .weight(1f)
                             .tactilePressScale()
@@ -365,7 +366,7 @@ fun BridgeScreen(
                             }
                             context.startActivity(Intent.createChooser(share, "Share diagnostic report"))
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = TetherShapes.ButtonShape,
                         border = BorderStroke(1.dp, palette.bezelRim),
                         modifier = Modifier
                             .weight(1f)

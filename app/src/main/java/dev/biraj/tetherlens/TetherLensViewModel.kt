@@ -32,9 +32,7 @@ data class TetherLensUiState(
     val shizuku: ShizukuStatus = ShizukuStatus(),
     val selectedBrand: OemBrand = GuideContent.detectDefaultBrand(Build.MANUFACTURER),
     val selectedTrack: GuideTrack = GuideTrack.PHONE,
-    val completedStepIds: Set<String> = emptySet(),
-    val preferredShizukuMode: String = "rndis",
-    val statusToast: String? = null
+    val preferredShizukuMode: String = "rndis"
 )
 
 class TetherLensViewModel(application: Application) : AndroidViewModel(application) {
@@ -103,17 +101,6 @@ class TetherLensViewModel(application: Application) : AndroidViewModel(applicati
 
     fun selectTrack(track: GuideTrack) {
         _uiState.update { it.copy(selectedTrack = track) }
-    }
-
-    fun toggleStepChecked(stepId: String) {
-        _uiState.update { state ->
-            val next = if (stepId in state.completedStepIds) {
-                state.completedStepIds - stepId
-            } else {
-                state.completedStepIds + stepId
-            }
-            state.copy(completedStepIds = next)
-        }
     }
 
     fun setPreferredShizukuMode(mode: String) {

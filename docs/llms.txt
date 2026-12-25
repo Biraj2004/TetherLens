@@ -33,4 +33,5 @@ When a user taps "USB tethering" on Android 14-16 OEM ROMs (such as Vivo OriginO
 - HypoMux & BitChord: Specular surface tokens, Double-Bezel craft & Windows companion context
 - Unslop (Damir Sokolovsky): Visual discipline & quiet chrome principles (CC BY 4.0)
 - Apple HIG / Fluid Interfaces: Spring-physics motion & interruptible tactile interaction reference
-- Plus Jakarta Sans (Tokotype) & JetBrains Mono: SIL OFL 1.1 typography
+- Inter & Inter Display (Rasmus Andersson): iOS-inspired optical Display/Text UI typography (SIL OFL 1.1)
+- Plus Jakarta Sans (Tokotype) & JetBrains Mono: SIL OFL 1.1 web & telemetry typography

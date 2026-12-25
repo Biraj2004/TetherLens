@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,6 +64,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,6 +74,7 @@ import dev.biraj.tetherlens.model.GuideShortcut
 import dev.biraj.tetherlens.ui.components.CenteredScreenHeader
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
 import dev.biraj.tetherlens.ui.components.SpecularStatusPill
+import dev.biraj.tetherlens.ui.components.TetherShapes
 import dev.biraj.tetherlens.ui.components.VaultListRow
 import dev.biraj.tetherlens.ui.components.VaultSectionHeader
 import dev.biraj.tetherlens.ui.components.tactilePressScale
@@ -86,8 +89,7 @@ fun DiagnoseScreen(
     onToggleTetherAttempted: () -> Unit,
     onOpenGuides: () -> Unit,
     onOpenBridge: () -> Unit,
-    onLaunchShortcut: (GuideShortcut) -> Unit,
-    onShowMessage: (String) -> Unit
+    onLaunchShortcut: (GuideShortcut) -> Unit
 ) {
     val palette = LocalReflectionPalette.current
     val haptic = LocalHapticFeedback.current
@@ -120,7 +122,7 @@ fun DiagnoseScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
+        item(key = "header") {
             CenteredScreenHeader(
                 title = "TetherLens",
                 subtitle = "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}",
@@ -137,7 +139,7 @@ fun DiagnoseScreen(
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = "Refresh USB diagnostics",
-                            tint = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary,
+                            tint = palette.accentText,
                             modifier = Modifier.graphicsLayer { rotationZ = refreshRotation }
                         )
                     }
@@ -146,7 +148,7 @@ fun DiagnoseScreen(
         }
 
         // Primary Verdict Hardware Card
-        item {
+        item(key = "verdict_card") {
             SpecularGlassCard(elevated = true) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -163,7 +165,7 @@ fun DiagnoseScreen(
                     Spacer(Modifier.width(8.dp))
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (palette.isDark) Color(0xFF1E2433) else Color(0xFFF1F4FA),
+                        color = if (palette.isDark) Color(0xFF1D2332) else Color(0xFFF0F3F9),
                         border = BorderStroke(1.dp, palette.hairline)
                     ) {
                         Text(
@@ -196,15 +198,21 @@ fun DiagnoseScreen(
 
                 Spacer(Modifier.height(12.dp))
 
+                val toggleShape = RoundedCornerShape(TetherShapes.ButtonRadius)
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (palette.isDark) Color(0xFF10131C) else Color(0xFFF4F6FB),
+                    shape = toggleShape,
+                    color = if (palette.isDark) Color(0xFF0F131C) else Color(0xFFF3F6FB),
                     border = BorderStroke(1.dp, palette.hairline)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .clip(toggleShape)
+                            .clickable(role = Role.Switch) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onToggleTetherAttempted()
+                            }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -222,10 +230,7 @@ fun DiagnoseScreen(
                         Spacer(Modifier.width(8.dp))
                         Switch(
                             checked = diag.userMarkedTetherAttempt,
-                            onCheckedChange = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onToggleTetherAttempted()
-                            },
+                            onCheckedChange = null,
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary
@@ -246,7 +251,7 @@ fun DiagnoseScreen(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = Color.White
                         ),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = TetherShapes.ButtonShape,
                         modifier = Modifier
                             .weight(1f)
                             .tactilePressScale()
@@ -267,7 +272,7 @@ fun DiagnoseScreen(
 
                     OutlinedButton(
                         onClick = onOpenGuides,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = TetherShapes.ButtonShape,
                         border = BorderStroke(1.dp, palette.bezelRim),
                         modifier = Modifier
                             .weight(1f)
@@ -296,7 +301,7 @@ fun DiagnoseScreen(
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
                             onClick = onOpenBridge,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = TetherShapes.ButtonShape,
                             border = BorderStroke(1.dp, palette.statusInfo.copy(alpha = 0.35f)),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -305,6 +310,7 @@ fun DiagnoseScreen(
                             Icon(
                                 imageVector = Icons.Rounded.AutoFixHigh,
                                 contentDescription = null,
+                                tint = palette.accentText,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(Modifier.width(6.dp))
@@ -314,6 +320,7 @@ fun DiagnoseScreen(
                                 } else {
                                     "Open Optional Recovery Bridge"
                                 },
+                                color = palette.accentText,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
@@ -324,11 +331,11 @@ fun DiagnoseScreen(
             }
         }
 
-        item {
+        item(key = "signals_header") {
             VaultSectionHeader("Live Connection Signals")
         }
 
-        item {
+        item(key = "signals_card") {
             SpecularGlassCard(contentPadding = 12.dp) {
                 val physicalSummary = when {
                     !diag.usb.connected -> "No USB cable detected"
@@ -417,11 +424,11 @@ fun DiagnoseScreen(
             }
         }
 
-        item {
+        item(key = "shortcuts_header") {
             VaultSectionHeader("Quick Android Settings")
         }
 
-        item {
+        item(key = "shortcuts_card") {
             SpecularGlassCard(contentPadding = 12.dp) {
                 VaultListRow(
                     icon = Icons.Rounded.SettingsEthernet,
@@ -478,7 +485,7 @@ private fun SignalRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .padding(horizontal = 6.dp, vertical = 8.dp),
         verticalAlignment = Alignment.Top
     ) {
         Box(

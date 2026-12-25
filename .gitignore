@@ -9,6 +9,7 @@ captures/
 .navigation/
 .cxx/
 *.hprof
+*.kotlin/
 
 # Keystores & secrets (never commit signing keys)
 *.jks

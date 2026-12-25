@@ -107,7 +107,7 @@ cd TetherLens
 - **Visual System &amp; Companion Context:** [HypoMux](https://github.com/Biraj2004/HypoMux) &amp; [BitChord](https://github.com/Biraj2004) for Light &amp; Reflections surface tokens, Double-Bezel craft, and Windows multi-WAN troubleshooting context.
 - **Fluid Motion &amp; Tactile Physics Reference:** [Apple Human Interface Guidelines / Fluid Interfaces](https://developer.apple.com/design/human-interface-guidelines/motion) for interruptible spring-driven feedback, gliding segmented controls, and zero-bounce natural transitions.
 - **Unslop Design System:** [Damir Sokolovsky](https://heydamir.design/unslop) (CC BY 4.0) for quiet chrome and hierarchy principles.
-- **Web Stack &amp; Typography:** [Tailwind CSS v4](https://tailwindcss.com/) (MIT), [Resvg-js](https://github.com/line/resvg-js) (MPL-2.0), [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) &amp; [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL OFL 1.1).
+- **Web Stack &amp; Typography:** [Tailwind CSS v4](https://tailwindcss.com/) (MIT), [Resvg-js](https://github.com/line/resvg-js) (MPL-2.0), [Inter &amp; Inter Display](https://rsms.me/inter/) (Rasmus Andersson, SIL OFL 1.1), [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) &amp; [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL OFL 1.1).
 
 ---
 

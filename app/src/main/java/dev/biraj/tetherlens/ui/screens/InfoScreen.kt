@@ -1,7 +1,13 @@
 package dev.biraj.tetherlens.ui.screens
 
 import android.os.Build
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -47,20 +55,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.biraj.tetherlens.BuildConfig
 import dev.biraj.tetherlens.core.SettingsNavigator
+import dev.biraj.tetherlens.ui.components.SheetDragHandle
 import dev.biraj.tetherlens.ui.components.SpecularGlassCard
 import dev.biraj.tetherlens.ui.components.SpecularStatusPill
 import dev.biraj.tetherlens.ui.components.TetherLensEmblem
+import dev.biraj.tetherlens.ui.components.TetherShapes
 import dev.biraj.tetherlens.ui.components.VaultListRow
 import dev.biraj.tetherlens.ui.components.VaultSectionHeader
 import dev.biraj.tetherlens.ui.components.tactilePressScale
@@ -132,7 +141,7 @@ fun InfoScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Centered App Identity Header
-        item {
+        item(key = "info_identity") {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -165,12 +174,12 @@ fun InfoScreen(
         }
 
         // Developer & Project Redirects
-        item {
+        item(key = "dev_header") {
             Spacer(Modifier.height(2.dp))
             VaultSectionHeader("Developer & Project Links")
         }
 
-        item {
+        item(key = "dev_links_card") {
             SpecularGlassCard(elevated = true, contentPadding = 12.dp) {
                 VaultListRow(
                     icon = Icons.Rounded.Person,
@@ -239,12 +248,12 @@ fun InfoScreen(
         }
 
         // Privacy, Terms & Legal
-        item {
+        item(key = "legal_header") {
             Spacer(Modifier.height(2.dp))
             VaultSectionHeader("Privacy, Terms & Legal")
         }
 
-        item {
+        item(key = "legal_card") {
             SpecularGlassCard(contentPadding = 12.dp) {
                 VaultListRow(
                     icon = Icons.Rounded.VerifiedUser,
@@ -273,12 +282,12 @@ fun InfoScreen(
         }
 
         // Upstream & Design Engineering Credits
-        item {
+        item(key = "credits_header") {
             Spacer(Modifier.height(2.dp))
             VaultSectionHeader("Upstream & Open-Source Credits")
         }
 
-        item {
+        item(key = "credits_card") {
             SpecularGlassCard(contentPadding = 14.dp) {
                 Text(
                     text = "Built on open standards and inspired by clean, telemetry-disciplined engineering:",
@@ -318,15 +327,15 @@ fun InfoScreen(
                 )
                 HorizontalDivider(color = palette.hairline)
                 CreditRow(
-                    name = "Plus Jakarta Sans & JetBrains Mono",
-                    detail = "Tokotype & JetBrains open typography (SIL OFL 1.1)",
-                    onClick = { openLink("https://fonts.google.com/specimen/Plus+Jakarta+Sans") }
+                    name = "Inter & Inter Display + JetBrains Mono",
+                    detail = "Rasmus Andersson & JetBrains open typography (SIL OFL 1.1)",
+                    onClick = { openLink("https://rsms.me/inter/") }
                 )
             }
         }
 
         // Build Environment Readout
-        item {
+        item(key = "device_context_card") {
             SpecularGlassCard(contentPadding = 14.dp) {
                 Text(
                     text = "Device Context",
@@ -349,6 +358,8 @@ fun InfoScreen(
             ModalBottomSheet(
                 onDismissRequest = { activeLegalDoc = null },
                 sheetState = sheetState,
+                shape = TetherShapes.SheetShape,
+                dragHandle = { SheetDragHandle() },
                 containerColor = palette.glassSurfaceElevated,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 contentWindowInsets = {
@@ -388,6 +399,8 @@ fun InfoScreen(
                     ) {
                         OutlinedButton(
                             onClick = { openLink(doc.webUrl) },
+                            shape = TetherShapes.ButtonShape,
+                            border = BorderStroke(1.dp, palette.bezelRim),
                             modifier = Modifier
                                 .weight(1f)
                                 .tactilePressScale(),
@@ -396,10 +409,11 @@ fun InfoScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                                 contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Open Web Page", maxLines = 1, softWrap = false)
+                            Text("Open Web Page", color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
                         }
                         Button(
                             onClick = {
@@ -411,6 +425,7 @@ fun InfoScreen(
                                     }
                                 }
                             },
+                            shape = TetherShapes.ButtonShape,
                             modifier = Modifier
                                 .weight(1f)
                                 .tactilePressScale(),
@@ -435,13 +450,28 @@ private fun CreditRow(
     detail: String,
     onClick: () -> Unit
 ) {
+    val palette = LocalReflectionPalette.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressedBg by animateColorAsState(
+        targetValue = if (isPressed) palette.pressedOverlay else Color.Transparent,
+        animationSpec = tween(durationMillis = if (isPressed) 80 else 180),
+        label = "creditRowBg"
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .tactilePressScale(pressedScale = 0.985f)
+            .defaultMinSize(minHeight = 52.dp)
             .clip(RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 9.dp),
+            .background(pressedBg)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick
+            )
+            .padding(horizontal = 6.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -456,6 +486,7 @@ private fun CreditRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        Spacer(Modifier.width(8.dp))
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
             contentDescription = null,

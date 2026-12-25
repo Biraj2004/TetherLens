@@ -85,8 +85,11 @@ class TopLevelBackStack<T : Any>(startKey: T) {
     }
 
     fun removeLast() {
+        if (topLevelStacks.size <= 1 && (topLevelStacks[topLevelKey]?.size ?: 0) <= 1) return
         val removedKey = topLevelStacks[topLevelKey]?.removeLastOrNull()
-        topLevelStacks.remove(removedKey)
+        if ((topLevelStacks[topLevelKey]?.isEmpty()) == true) {
+            topLevelStacks.remove(removedKey)
+        }
         topLevelKey = topLevelStacks.keys.last()
         updateBackStack()
     }

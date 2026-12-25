@@ -20,6 +20,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -31,10 +32,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -80,15 +82,36 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.biraj.tetherlens.R
+import dev.biraj.tetherlens.ui.navigation.TOP_LEVEL_ROUTES
+import dev.biraj.tetherlens.ui.navigation.TopLevelRoute
 import dev.biraj.tetherlens.ui.theme.LocalReflectionPalette
 import kotlinx.coroutines.launch
+
+/**
+ * Locked shape grammar across TetherLens:
+ * - Hero double-bezel outer/inner: 22.dp / 19.dp
+ * - Standard cards: 18.dp
+ * - Action buttons & segmented tray: 13.dp
+ * - Icon containers & rows: 10.dp / 12.dp
+ * - Pills & handles: 999.dp
+ */
+object TetherShapes {
+    val CardRadius = 18.dp
+    val HeroBezelRadius = 22.dp
+    val ButtonRadius = 13.dp
+    val SheetRadius = 24.dp
+    val ButtonShape = RoundedCornerShape(ButtonRadius)
+    val SheetShape = RoundedCornerShape(topStart = SheetRadius, topEnd = SheetRadius)
+}
 
 @Composable
 fun LightReflectionBackdrop(
@@ -109,15 +132,15 @@ fun LightReflectionBackdrop(
 }
 
 /**
- * Apple Fluid-style interruptible spring press compression.
- * Listens passively at the pointer layer so child clickables/buttons work unmodified.
+ * Apple Fluid-style interruptible spring press compression for buttons, chips, and badges.
+ * Uses passive pointer tracking so child click handlers run unmodified.
  */
 fun Modifier.tactilePressScale(pressedScale: Float = 0.97f): Modifier = composed {
     var isPressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (isPressed) pressedScale else 1f,
         animationSpec = spring(
-            dampingRatio = if (isPressed) 0.85f else 0.65f,
+            dampingRatio = if (isPressed) 0.88f else 0.68f,
             stiffness = if (isPressed) Spring.StiffnessHigh else Spring.StiffnessMedium
         ),
         label = "tactileSpringScale"
@@ -203,10 +226,7 @@ fun VaultSectionHeader(
 ) {
     Text(
         text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium.copy(
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.75.sp
-        ),
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(start = 4.dp, top = 4.dp),
         maxLines = 1,
@@ -222,7 +242,7 @@ fun VaultSectionHeader(
 @Composable
 fun SpecularGlassCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 20.dp,
+    cornerRadius: Dp? = null,
     elevated: Boolean = false,
     contentPadding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
@@ -234,8 +254,9 @@ fun SpecularGlassCard(
     )
 
     if (elevated) {
-        val outerShape = RoundedCornerShape(cornerRadius)
-        val innerShape = RoundedCornerShape((cornerRadius - 3.dp).coerceAtLeast(10.dp))
+        val resolvedOuter = cornerRadius ?: TetherShapes.HeroBezelRadius
+        val outerShape = RoundedCornerShape(resolvedOuter)
+        val innerShape = RoundedCornerShape((resolvedOuter - 3.dp).coerceAtLeast(12.dp))
 
         Box(
             modifier = modifier
@@ -245,8 +266,8 @@ fun SpecularGlassCard(
                         Modifier.shadow(
                             elevation = 8.dp,
                             shape = outerShape,
-                            ambientColor = Color(0x160F172A),
-                            spotColor = Color(0x160F172A)
+                            ambientColor = Color(0x140B1220),
+                            spotColor = Color(0x140B1220)
                         )
                     } else {
                         Modifier
@@ -272,7 +293,7 @@ fun SpecularGlassCard(
             }
         }
     } else {
-        val shape = RoundedCornerShape(cornerRadius)
+        val shape = RoundedCornerShape(cornerRadius ?: TetherShapes.CardRadius)
         Surface(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
@@ -307,14 +328,14 @@ fun CalmSegmentedBar(
     if (options.isEmpty()) return
     val palette = LocalReflectionPalette.current
     val haptic = LocalHapticFeedback.current
-    val trayBg = if (palette.isDark) Color(0xFF11151F) else Color(0xFFE9EDF5)
-    val thumbBg = if (palette.isDark) Color(0xFF202738) else Color(0xFFFFFFFF)
+    val trayBg = if (palette.isDark) Color(0xFF0F131C) else Color(0xFFE7ECF4)
+    val thumbBg = if (palette.isDark) Color(0xFF1E2535) else Color(0xFFFFFFFF)
     val safeIndex = selectedIndex.coerceIn(0, options.lastIndex)
     val gap = 4.dp
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(TetherShapes.ButtonRadius),
         color = trayBg,
         border = BorderStroke(1.dp, palette.hairline)
     ) {
@@ -335,27 +356,25 @@ fun CalmSegmentedBar(
                 label = "segmentedThumbOffset"
             )
 
-            // Gliding elevated thumb
             Surface(
                 modifier = Modifier
                     .offset(x = thumbOffset)
                     .width(segmentWidth)
-                    .height(36.dp),
-                shape = RoundedCornerShape(11.dp),
+                    .height(38.dp),
+                shape = RoundedCornerShape(10.dp),
                 color = thumbBg,
                 border = BorderStroke(1.dp, palette.bezelRim),
                 shadowElevation = if (!palette.isDark) 1.5.dp else 0.dp
             ) {}
 
-            // Interactive labels above thumb
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(gap)
             ) {
                 options.forEachIndexed { index, label ->
-                    val selected = index == safeIndex
+                    val isSelected = index == safeIndex
                     val labelColor by animateColorAsState(
-                        targetValue = if (selected) {
+                        targetValue = if (isSelected) {
                             MaterialTheme.colorScheme.onSurface
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -367,12 +386,16 @@ fun CalmSegmentedBar(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(36.dp)
-                            .clip(RoundedCornerShape(11.dp))
+                            .height(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
                             .tactilePressScale(pressedScale = 0.96f)
+                            .semantics {
+                                selected = isSelected
+                            }
                             .clickable(
                                 interactionSource = interactionSource,
-                                indication = null
+                                indication = null,
+                                role = Role.Tab
                             ) {
                                 if (index != safeIndex) {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -386,6 +409,121 @@ fun CalmSegmentedBar(
                             text = label,
                             style = MaterialTheme.typography.labelLarge,
                             color = labelColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Compact iOS-inspired bottom tab bar with crisp 1dp hairline, spring icon accent, and zero M3 bloat.
+ */
+@Composable
+fun TetherLensAnchoredTabBar(
+    currentRoute: Any,
+    onSelectRoute: (TopLevelRoute) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalReflectionPalette.current
+    val haptic = LocalHapticFeedback.current
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = palette.tabBarSurface
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HorizontalDivider(color = palette.hairline)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .height(62.dp)
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TOP_LEVEL_ROUTES.forEach { route ->
+                    val isSelected = route == currentRoute
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val isPressed by interactionSource.collectIsPressedAsState()
+
+                    val tintColor by animateColorAsState(
+                        targetValue = if (isSelected) palette.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
+                        animationSpec = tween(durationMillis = 150),
+                        label = "tabTint"
+                    )
+                    val indicatorBg by animateColorAsState(
+                        targetValue = if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (palette.isDark) 0.78f else 0.9f)
+                        } else {
+                            Color.Transparent
+                        },
+                        animationSpec = tween(durationMillis = 160),
+                        label = "tabIndicator"
+                    )
+                    val scale by animateFloatAsState(
+                        targetValue = when {
+                            isPressed -> 0.92f
+                            isSelected -> 1.04f
+                            else -> 1f
+                        },
+                        animationSpec = spring(
+                            dampingRatio = 0.72f,
+                            stiffness = Spring.StiffnessMedium
+                        ),
+                        label = "tabScale"
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .semantics { selected = isSelected }
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                                role = Role.Tab
+                            ) {
+                                if (!isSelected) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelectRoute(route)
+                                }
+                            }
+                            .padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(indicatorBg)
+                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                .graphicsLayer {
+                                    scaleX = scale
+                                    scaleY = scale
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = route.icon,
+                                contentDescription = route.label,
+                                tint = tintColor,
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = route.label,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                            ),
+                            color = tintColor,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
@@ -411,17 +549,32 @@ fun VaultListRow(
     val palette = LocalReflectionPalette.current
     val resolvedIconBg = iconContainerColor
         ?: if (palette.isDark) iconTint.copy(alpha = 0.14f) else iconTint.copy(alpha = 0.10f)
+
     val rowModifier = if (onClick != null) {
+        val interactionSource = remember { MutableInteractionSource() }
+        val isPressed by interactionSource.collectIsPressedAsState()
+        val pressedBg by animateColorAsState(
+            targetValue = if (isPressed) palette.pressedOverlay else Color.Transparent,
+            animationSpec = tween(durationMillis = if (isPressed) 80 else 180),
+            label = "rowPressBg"
+        )
         modifier
             .fillMaxWidth()
-            .tactilePressScale(pressedScale = 0.985f)
+            .defaultMinSize(minHeight = 52.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 10.dp)
+            .background(pressedBg)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick
+            )
+            .padding(horizontal = 6.dp, vertical = 10.dp)
     } else {
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 10.dp)
+            .defaultMinSize(minHeight = 52.dp)
+            .padding(horizontal = 6.dp, vertical = 10.dp)
     }
 
     Row(
@@ -557,7 +710,7 @@ fun TetherLensEmblem(
             .size(size)
             .tactilePressScale(pressedScale = 0.92f)
             .clip(RoundedCornerShape(size * 0.28f))
-            .clickable {
+            .clickable(role = Role.Button) {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
             }
@@ -594,6 +747,25 @@ fun TetherLensEmblem(
     }
 }
 
+@Composable
+fun SheetDragHandle() {
+    val palette = LocalReflectionPalette.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .width(36.dp)
+                .height(4.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(palette.sheetHandle)
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UsbPreferencesHelperSheet(
@@ -609,6 +781,8 @@ fun UsbPreferencesHelperSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = TetherShapes.SheetShape,
+        dragHandle = { SheetDragHandle() },
         containerColor = palette.glassSurfaceElevated,
         contentColor = MaterialTheme.colorScheme.onSurface,
         contentWindowInsets = {
@@ -632,7 +806,7 @@ fun UsbPreferencesHelperSheet(
                     Icon(
                         imageVector = Icons.Rounded.NotificationsActive,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = palette.accentText,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -686,7 +860,7 @@ fun UsbPreferencesHelperSheet(
                             Text(
                                 text = "${idx + 1}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary
+                                color = palette.accentText
                             )
                         }
                         Spacer(Modifier.width(10.dp))
@@ -712,24 +886,40 @@ fun UsbPreferencesHelperSheet(
                         onDismiss()
                         onOpenConnectedDevices()
                     },
+                    shape = TetherShapes.ButtonShape,
+                    border = BorderStroke(1.dp, palette.bezelRim),
                     modifier = Modifier
                         .weight(1f)
                         .tactilePressScale(),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                 ) {
-                    Text("Connected Devices", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text = "Connected Devices",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 OutlinedButton(
                     onClick = {
                         onDismiss()
                         onOpenTethering()
                     },
+                    shape = TetherShapes.ButtonShape,
+                    border = BorderStroke(1.dp, palette.bezelRim),
                     modifier = Modifier
                         .weight(1f)
                         .tactilePressScale(),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                 ) {
-                    Text("Tethering Settings", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text = "Tethering Settings",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 
@@ -743,6 +933,7 @@ fun UsbPreferencesHelperSheet(
                         if (!sheetState.isVisible) onDismiss()
                     }
                 },
+                shape = TetherShapes.ButtonShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .tactilePressScale(),

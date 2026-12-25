@@ -1,16 +1,15 @@
 package dev.biraj.tetherlens
 
+import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,12 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -44,10 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
@@ -56,12 +49,12 @@ import dev.biraj.tetherlens.core.ShortcutLaunchOutcome
 import dev.biraj.tetherlens.model.GuideContent
 import dev.biraj.tetherlens.model.GuideShortcut
 import dev.biraj.tetherlens.ui.components.LightReflectionBackdrop
+import dev.biraj.tetherlens.ui.components.TetherLensAnchoredTabBar
 import dev.biraj.tetherlens.ui.components.UsbPreferencesHelperSheet
 import dev.biraj.tetherlens.ui.navigation.BridgeRoute
 import dev.biraj.tetherlens.ui.navigation.DiagnoseRoute
 import dev.biraj.tetherlens.ui.navigation.GuidesRoute
 import dev.biraj.tetherlens.ui.navigation.InfoRoute
-import dev.biraj.tetherlens.ui.navigation.TOP_LEVEL_ROUTES
 import dev.biraj.tetherlens.ui.navigation.TopLevelBackStack
 import dev.biraj.tetherlens.ui.screens.BridgeScreen
 import dev.biraj.tetherlens.ui.screens.DiagnoseScreen
@@ -76,7 +69,10 @@ class MainActivity : ComponentActivity() {
     private val viewModel: TetherLensViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+        )
         super.onCreate(savedInstanceState)
 
         setContent {
@@ -86,9 +82,13 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
                 val scope = rememberCoroutineScope()
                 val palette = LocalReflectionPalette.current
-                val haptic = LocalHapticFeedback.current
                 val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                 var showUsbHelperSheet by remember { mutableStateOf(false) }
+
+                // Refresh live wire diagnostics immediately when returning from Android Settings
+                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+                    viewModel.refreshAll()
+                }
 
                 val showToast: (String) -> Unit = { msg ->
                     scope.launch {
@@ -130,68 +130,13 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         bottomBar = {
-                            Surface(
-                                color = palette.glassSurfaceElevated
-                            ) {
-                                Box(modifier = Modifier.fillMaxWidth()) {
-                                    HorizontalDivider(
-                                        color = palette.hairline,
-                                        modifier = Modifier.align(Alignment.TopCenter)
-                                    )
-                                    NavigationBar(
-                                        containerColor = Color.Transparent,
-                                        tonalElevation = 0.dp
-                                    ) {
-                                        TOP_LEVEL_ROUTES.forEach { route ->
-                                            val selected = route == topLevelBackStack.topLevelKey
-                                            val activeColor = if (palette.isDark) Color(0xFF60A5FA) else MaterialTheme.colorScheme.primary
-                                            val iconScale by animateFloatAsState(
-                                                targetValue = if (selected) 1.08f else 1f,
-                                                animationSpec = spring(
-                                                    dampingRatio = 0.70f,
-                                                    stiffness = Spring.StiffnessMedium
-                                                ),
-                                                label = "navIconScale"
-                                            )
-                                            NavigationBarItem(
-                                                selected = selected,
-                                                onClick = {
-                                                    if (!selected) {
-                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                    }
-                                                    topLevelBackStack.addTopLevel(route)
-                                                },
-                                                colors = NavigationBarItemDefaults.colors(
-                                                    selectedIconColor = activeColor,
-                                                    selectedTextColor = activeColor,
-                                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                                ),
-                                                icon = {
-                                                    Icon(
-                                                        imageVector = route.icon,
-                                                        contentDescription = route.label,
-                                                        modifier = Modifier.graphicsLayer {
-                                                            scaleX = iconScale
-                                                            scaleY = iconScale
-                                                        }
-                                                    )
-                                                },
-                                                label = {
-                                                    Text(
-                                                        text = route.label,
-                                                        style = MaterialTheme.typography.labelMedium
-                                                    )
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+                            TetherLensAnchoredTabBar(
+                                currentRoute = topLevelBackStack.topLevelKey,
+                                onSelectRoute = { route -> topLevelBackStack.addTopLevel(route) }
+                            )
                         }
                     ) { innerPadding ->
-                        // Instant 0ms transitions between top-level screens (zero slide/fade delay)
+                        // Instant 0ms transitions between top-level peer tabs
                         NavDisplay(
                             backStack = topLevelBackStack.backStack,
                             transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
@@ -213,8 +158,7 @@ class MainActivity : ComponentActivity() {
                                         onToggleTetherAttempted = { viewModel.toggleUserMarkedTetherAttempt() },
                                         onOpenGuides = { topLevelBackStack.addTopLevel(GuidesRoute) },
                                         onOpenBridge = { topLevelBackStack.addTopLevel(BridgeRoute) },
-                                        onLaunchShortcut = launchShortcut,
-                                        onShowMessage = showToast
+                                        onLaunchShortcut = launchShortcut
                                     )
                                 }
                                 entry<GuidesRoute> {
